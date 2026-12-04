@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Credulous Institute - Fees Portal</title>
   <!-- Favicon (Tab Institute Logo) -->
-    <link rel="icon" type="image/jpeg" href="Institute Logo.webp">
-    <link rel="shortcut icon" type="image/jpeg" href="Institute Logo.webp">
-    <link rel="apple-touch-icon" href="Institute Logo.webp">
+  <link rel="icon" type="image/jpeg" href="Institute Logo.webp">
+  <link rel="shortcut icon" type="image/jpeg" href="Institute Logo.webp">
+  <link rel="apple-touch-icon" href="Institute Logo.webp">
   <meta name="theme-color" content="#1e3a8a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -71,24 +71,24 @@
       left: 0 !important;
       top: 0 !important;
       width: 100% !important;
-      height: auto !important;          /* Fixed 100% height khatam */
+      height: auto !important;
       background: white !important;
       padding: 0 !important;
       margin: 0 !important;
-      display: block !important;        /* space-between flex khatam */
+      display: block !important;
       box-shadow: none !important;
     }
 
     #receiptModal > div {
       max-width: 100% !important;
       width: 100% !important;
-      height: auto !important;          /* Fixed 100% height khatam */
+      height: auto !important;
       padding: 0 !important;
       margin: 0 !important;
       box-shadow: none !important;
       border: none !important;
       background: transparent !important;
-      display: block !important;        /* space-between flex khatam */
+      display: block !important;
     }
 
     /* Dono slips ke beech ka exact gap yahan se control hoga */
@@ -103,7 +103,7 @@
       padding: 16px 22px !important;
       page-break-inside: avoid !important;
       break-inside: avoid !important;
-      margin: 0 0 9mm 0 !important;     /* YAHAN SE GAP CONTROL KAREIN (Abhi 5mm set hai) */
+      margin: 0 0 9mm 0 !important;
       position: relative !important;
     }
 
@@ -148,7 +148,7 @@
       padding: 6px 14px !important;
     }
 
-    /* Contact Strip - Poore card me faili hui */
+    /* Contact Strip */
     .receiptCard .bg-slate-50.px-2.py-1,
     .receiptCard .bg-slate-50.px-2\.5.py-1\.5 {
       font-size: 14.5px !important;
@@ -158,7 +158,7 @@
       margin: 10px 0 14px 0 !important;
     }
 
-    /* Body Text - Bade fonts aur behtar line height */
+    /* Body Text */
     .receiptCard .text-xs.space-y-1\.5 {
       font-size: 15.5px !important;
       line-height: 2.2 !important;
@@ -170,7 +170,7 @@
       color: #1e293b !important;
     }
 
-    /* Amount Block - Highlighted aur prominent */
+    /* Amount Block */
     .receiptCard .border-t.border-b {
       padding: 12px 20px !important;
       margin: 12px 0 !important;
@@ -202,7 +202,7 @@
       display: none !important;
     }
 		
-	/* Cut Divider ko dono slips ke upar visible rakhna */
+    /* Cut Divider ko dono slips ke upar visible rakhna */
     .cut-divider {
       position: relative !important;
       z-index: 35 !important;
@@ -227,8 +227,8 @@
       <div class="max-w-4xl mx-auto px-4 py-3.5 flex justify-between items-center">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center bg-white shadow-inner">
-  <img src="Institute Logo.webp" alt="CICS Institute Logo" class="w-full h-full object-contain">
-</div>
+            <img src="Institute Logo.webp" alt="CICS Institute Logo" class="w-full h-full object-contain">
+          </div>
           <div>
             <h1 class="text-sm sm:text-base font-extrabold tracking-wide uppercase">Credulous Institute</h1>
             <p class="text-[9px] sm:text-[11px] text-amber-400 font-semibold tracking-wider uppercase">Credulous Institute of Computer Science</p>
@@ -245,7 +245,7 @@
           <button onclick="switchMode('admin')" id="btnAdminMode" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-md transition-all">
             <i class="fa-solid fa-lock mr-1"></i> Staff / Admin
           </button>
-          <!-- LOGOUT BUTTON (Visible on Admin Dashboard / Logged In State) -->
+          <!-- LOGOUT BUTTON -->
           <button onclick="logoutAdmin()" id="btnLogout" class="hidden bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-md transition-all">
             <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
           </button>
@@ -255,7 +255,7 @@
 
     <main class="max-w-4xl mx-auto p-4 space-y-5">
 
-			<!-- STUDENT FEE CHECK & PIN LOGIN PORTAL -->
+      <!-- STUDENT FEE CHECK & PIN LOGIN PORTAL (UNCHANGED) -->
       <section id="studentSection" class="space-y-4">
         <div class="bg-white rounded-2xl shadow-xl p-6 border-t-4 border-blue-900 relative overflow-hidden">
           <div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-blue-50 rounded-full opacity-50 pointer-events-none"></div>
@@ -263,7 +263,6 @@
           <h2 class="text-xl font-bold text-slate-800 mb-1">Student Portal Login</h2>
           <p class="text-xs text-slate-500 mb-5">Apna Registration Number aur 4-digit PIN darj karein</p>
           
-          <!-- Unified Form Layout -->
           <div class="space-y-4">
             <div>
               <label class="text-xs font-bold text-slate-600">Registration Number</label>
@@ -274,17 +273,15 @@
             <div>
               <label class="text-xs font-bold text-slate-600">4-Digit PIN</label>
               <input type="password" id="studentPinInput" maxlength="4" placeholder="Enter 4-digit PIN" 
-				onkeydown="if(event.key === 'Enter') verifyStudentPinLogin();"
+                onkeydown="if(event.key === 'Enter') verifyStudentPinLogin();"
                 class="w-full border border-slate-200 bg-slate-50/50 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white font-semibold text-slate-800 tracking-widest transition-all mt-1">
             </div>
             
-            <!-- Login Button -->
             <button onclick="verifyStudentPinLogin()" class="w-full relative overflow-hidden bg-gradient-to-r from-blue-900 to-indigo-900 hover:from-blue-950 hover:to-indigo-950 text-white py-3.5 rounded-xl font-bold text-sm shadow-md hover:shadow-xl hover:shadow-blue-900/20 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 group">
               <span class="group-hover:translate-x-0.5 transition-transform duration-300">Login to Dashboard</span>
               <i class="fa-solid fa-arrow-right-to-bracket group-hover:scale-110 transition-transform duration-300"></i>
             </button>
 
-            <!-- 5 Baar Galat Hone Par Mobile Fallback Box -->
             <div id="mobileFallbackBox" class="hidden mt-3 p-4 bg-amber-50 rounded-xl border border-amber-200 space-y-2.5">
               <p class="text-xs font-bold text-amber-800 leading-relaxed">
                 <i class="fa-solid fa-triangle-exclamation mr-1"></i> Aapne 5 baar galat PIN dala hai! Ab aap apne Registered Mobile Number se login kar sakte hain:
@@ -320,14 +317,13 @@
             </div>
           </div>
 
-			<!-- QR CODE ONLINE PAYMENT SECTION (Admin Approval Required) -->
+          <!-- QR CODE ONLINE PAYMENT SECTION (Admin Approval Required) -->
           <div id="studentQrSection" class="bg-white rounded-2xl shadow-xl p-6 border border-slate-100 mt-4">
             <h4 class="text-sm font-extrabold text-slate-800 mb-2 flex items-center gap-2">
               <i class="fa-solid fa-qrcode text-blue-900"></i> Pay Online via QR Code
             </h4>
             <p class="text-xs text-slate-500 mb-4">Institute QR code scan karke payment karein aur transaction details yahan submit karein (Institute Office Approval ke baad update hoga):</p>
-			<div class="flex flex-col sm:flex-row items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
-              <!-- QR Code & UPI Button ek hi column me niche-upar -->
+            <div class="flex flex-col sm:flex-row items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
               <div class="flex flex-col items-center gap-2.5 shrink-0">
                 <div class="w-32 h-32 bg-white p-2 rounded-xl border border-slate-200 shadow-sm flex items-center justify-center cursor-pointer" onclick="openQrZoom()" title="Click to Zoom QR">
                   <img src="qr.jpeg" alt="Payment QR Code" class="w-full h-full object-contain hover:scale-105 transition-transform">
@@ -337,7 +333,6 @@
                 </button>
               </div>
 
-              <!-- Right side fields -->
               <div class="w-full space-y-3">
                 <div>
                   <label class="text-[11px] font-bold text-slate-600">Amount Paying (₹)</label>
@@ -388,6 +383,7 @@
         </div>
       </section>
 
+      <!-- ADMIN DASHBOARD -->
       <section id="adminDashboard" class="hidden space-y-5">
         <div class="bg-white border border-slate-200 shadow-sm px-5 py-3 rounded-2xl text-xs flex justify-between items-center">
           <div>
@@ -415,14 +411,14 @@
           </div>
         </div>
 
-        <!-- Navigation Tabs -->
+        <!-- Navigation Tabs (6 Columns Fixed) -->
         <div class="grid grid-cols-6 bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200 text-[10px] sm:text-xs font-bold text-center gap-1" id="adminTabsGrid">
           <button onclick="showAdminTab('tabCollect')" id="btnTabCollect" class="py-3 rounded-xl bg-blue-900 text-white shadow-sm transition-all">Collect</button>
           <button onclick="showAdminTab('tabAdd')" id="btnTabAdd" class="py-3 rounded-xl text-slate-600 hover:bg-slate-50 transition-all">Add New</button>
           <button onclick="showAdminTab('tabDue')" id="btnTabDue" class="py-3 rounded-xl text-slate-600 hover:bg-slate-50 transition-all">Due List</button>
           <button onclick="showAdminTab('tabManage')" id="btnTabManage" class="py-3 rounded-xl text-slate-600 hover:bg-slate-50 transition-all">Students</button>
           <button onclick="showAdminTab('tabReceipts')" id="btnTabReceipts" class="py-3 rounded-xl text-slate-600 hover:bg-slate-50 transition-all">Receipts</button>
-		  <button onclick="showAdminTab('tabPending')" id="btnTabPending" class="py-3 rounded-xl text-slate-600 hover:bg-slate-50 transition-all relative">Pending <span id="pendingBadge" class="absolute -top-1 -right-1 bg-rose-600 text-white text-[9px] px-1.5 rounded-full hidden">0</span></button>
+          <button onclick="showAdminTab('tabPending')" id="btnTabPending" class="py-3 rounded-xl text-slate-600 hover:bg-slate-50 transition-all relative">Pending <span id="pendingBadge" class="absolute -top-1 -right-1 bg-rose-600 text-white text-[9px] px-1.5 rounded-full hidden">0</span></button>
         </div>
 
         <!-- TAB 1: COLLECT -->
@@ -459,7 +455,7 @@
             </div>
           </div>
 
-			<div class="grid grid-cols-2 gap-3.5">
+          <div class="grid grid-cols-2 gap-3.5">
             <div>
               <label class="text-xs font-bold text-slate-600">Fee Date</label>
               <input type="date" id="feeDateInput" class="w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm mt-1 bg-white focus:outline-none focus:ring-2 focus:ring-blue-900 font-semibold">
@@ -487,15 +483,15 @@
               <label class="text-xs font-bold text-slate-600">Course</label>
               <select id="addCourse" class="w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm mt-1 bg-white font-medium">
                 <option value="ADCA">ADCA</option>
-				<option value="O Level">O Level</option>
-				<option value="CCC">CCC</option>
-				<option value="Programming Language">Programming Language</option>
-				<option value="Advance MS Office">Advance MS Office</option>
-				<option value="Tally ERP 9 + GST">Tally ERP 9 + GST</option>
+                <option value="O Level">O Level</option>
+                <option value="CCC">CCC</option>
+                <option value="Programming Language">Programming Language</option>
+                <option value="Advance MS Office">Advance MS Office</option>
+                <option value="Tally ERP 9 + GST">Tally ERP 9 + GST</option>
                 <option value="Stock Market">Stock Market</option>
                 <option value="DCA">DCA</option>
                 <option value="Digital Marketing">Digital Marketing</option>
-				<option value="Website Development Using AI">Website Development using AI</option>
+                <option value="Website Development Using AI">Website Development using AI</option>
                 <option value="Competition Typing (Hindi/Eng)">Competition Typing (Hindi/Eng)</option>
                 <option value="Basic Computer">Basic Computer</option>
               </select>
@@ -530,23 +526,24 @@
           </button>
         </div>
 
-			<!-- TAB 3: DUE -->
+        <!-- TAB 3: DUE -->
         <div id="tabDue" class="hidden bg-white rounded-2xl shadow-xl p-6 space-y-4 border border-slate-100">
           <div class="flex flex-col sm:flex-row justify-between items-center border-b border-slate-100 pb-3 gap-2">
             <h3 class="text-base font-extrabold text-slate-800">Pending Fee List</h3>
             <div class="flex gap-2 w-full sm:w-auto">
-              <!-- Course Filter Dropdown -->
+              <!-- Course Filter Dropdown with All Courses -->
               <select id="filterDueCourse" onchange="renderDueList()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-medium bg-white focus:outline-none focus:ring-2 focus:ring-blue-900">
+                <option value="">All Courses</option>
                 <option value="ADCA">ADCA</option>
-				<option value="O Level">O Level</option>
-				<option value="CCC">CCC</option>
-				<option value="Programming Language">Programming Language</option>
-				<option value="Advance MS Office">Advance MS Office</option>
-				<option value="Tally ERP 9 + GST">Tally ERP 9 + GST</option>
+                <option value="O Level">O Level</option>
+                <option value="CCC">CCC</option>
+                <option value="Programming Language">Programming Language</option>
+                <option value="Advance MS Office">Advance MS Office</option>
+                <option value="Tally ERP 9 + GST">Tally ERP 9 + GST</option>
                 <option value="Stock Market">Stock Market</option>
                 <option value="DCA">DCA</option>
                 <option value="Digital Marketing">Digital Marketing</option>
-				<option value="Website Development Using AI">Website Development using AI</option>
+                <option value="Website Development Using AI">Website Development using AI</option>
                 <option value="Competition Typing (Hindi/Eng)">Competition Typing (Hindi/Eng)</option>
                 <option value="Basic Computer">Basic Computer</option>
               </select>
@@ -556,23 +553,24 @@
           <div id="dueListContainer" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
         </div>
 
-			<!-- TAB 4: MANAGE -->
+        <!-- TAB 4: MANAGE -->
         <div id="tabManage" class="hidden bg-white rounded-2xl shadow-xl p-6 space-y-4 border border-slate-100">
           <div class="flex flex-col sm:flex-row justify-between items-center border-b border-slate-100 pb-3 gap-2">
             <h3 class="text-base font-extrabold text-slate-800">Student List</h3>
             <div class="flex gap-2 w-full sm:w-auto">
-              <!-- Course Filter Dropdown -->
+              <!-- Course Filter Dropdown with All Courses -->
               <select id="filterManageCourse" onchange="renderManageList()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-medium bg-white focus:outline-none focus:ring-2 focus:ring-blue-900">
-               <option value="ADCA">ADCA</option>
-				<option value="O Level">O Level</option>
-				<option value="CCC">CCC</option>
-				<option value="Programming Language">Programming Language</option>
-				<option value="Advance MS Office">Advance MS Office</option>
-				<option value="Tally ERP 9 + GST">Tally ERP 9 + GST</option>
+                <option value="">All Courses</option>
+                <option value="ADCA">ADCA</option>
+                <option value="O Level">O Level</option>
+                <option value="CCC">CCC</option>
+                <option value="Programming Language">Programming Language</option>
+                <option value="Advance MS Office">Advance MS Office</option>
+                <option value="Tally ERP 9 + GST">Tally ERP 9 + GST</option>
                 <option value="Stock Market">Stock Market</option>
                 <option value="DCA">DCA</option>
                 <option value="Digital Marketing">Digital Marketing</option>
-				<option value="Website Development Using AI">Website Development using AI</option>
+                <option value="Website Development Using AI">Website Development using AI</option>
                 <option value="Competition Typing (Hindi/Eng)">Competition Typing (Hindi/Eng)</option>
                 <option value="Basic Computer">Basic Computer</option>
               </select>
@@ -582,15 +580,43 @@
           <div id="manageListContainer" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
         </div>
 
-        <!-- TAB 5: RECEIPTS -->
+        <!-- TAB 5: RECEIPTS & MONTH-WISE COLLECTION -->
         <div id="tabReceipts" class="hidden bg-white rounded-2xl shadow-xl p-6 space-y-4 border border-slate-100">
+          
+          <!-- Month-Wise Collection Summary Box -->
+          <div class="bg-gradient-to-br from-blue-50 via-slate-50 to-emerald-50/60 p-4 rounded-2xl border border-blue-100 space-y-3">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+              <h4 class="text-xs font-extrabold text-blue-950 uppercase tracking-wider flex items-center gap-1.5">
+                <i class="fa-solid fa-calendar-check text-blue-900"></i> Month-Wise Collection Summary
+              </h4>
+              <select id="monthCollectionFilter" onchange="onMonthFilterChange()" class="w-full sm:w-auto border border-blue-200 rounded-xl px-3 py-1.5 text-xs font-bold text-blue-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-900">
+                <option value="ALL">All Months (Overall)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+              <div class="bg-white p-2.5 rounded-xl border border-slate-100 shadow-sm">
+                <p class="text-[10px] font-bold text-slate-400 uppercase">Cash</p>
+                <p id="monthCashTotal" class="text-sm font-extrabold text-slate-800 mt-0.5">₹0</p>
+              </div>
+              <div class="bg-white p-2.5 rounded-xl border border-slate-100 shadow-sm">
+                <p class="text-[10px] font-bold text-slate-400 uppercase">UPI / Online</p>
+                <p id="monthOnlineTotal" class="text-sm font-extrabold text-blue-900 mt-0.5">₹0</p>
+              </div>
+              <div class="bg-emerald-600 p-2.5 rounded-xl shadow-sm text-white">
+                <p class="text-[10px] font-bold text-emerald-100 uppercase">Month Total</p>
+                <p id="monthGrandTotal" class="text-sm font-black mt-0.5">₹0</p>
+              </div>
+            </div>
+          </div>
+
           <div class="flex justify-between items-center border-b border-slate-100 pb-3">
             <h3 class="text-base font-extrabold text-slate-800">Fee Receipts History</h3>
             <input type="text" id="searchReceiptInput" onkeyup="renderReceiptsList()" placeholder="Search..." class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-900">
           </div>
           <div id="receiptsListContainer" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
         </div>
-		<!-- TAB 6: PENDING PAYMENTS APPROVAL -->
+
+        <!-- TAB 6: PENDING PAYMENTS APPROVAL -->
         <div id="tabPending" class="hidden bg-white rounded-2xl shadow-xl p-6 space-y-4 border border-slate-100">
           <div class="flex justify-between items-center border-b border-slate-100 pb-3">
             <h3 class="text-base font-extrabold text-slate-800">Pending Online Payments Approval</h3>
@@ -608,7 +634,6 @@
     <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-1 bg-gradient-to-r from-transparent via-amber-400 to-transparent"></div>
     <div class="max-w-4xl mx-auto flex flex-col sm:flex-row justify-between items-center text-center sm:text-left gap-5 text-xs">
       
-      <!-- Institute Info -->
       <div class="space-y-1">
         <p class="font-black text-white uppercase tracking-wider text-sm flex items-center justify-center sm:justify-start gap-1.5">
           <i class="fa-solid fa-graduation-cap text-amber-400"></i> CREDULOUS INSTITUTE OF COMPUTER SCIENCE
@@ -616,14 +641,13 @@
         <p class="text-slate-400 font-medium">Sachendi, Kanpur Nagar, U.P. | Contact : <span class="text-white font-bold">6386600838</span></p>
       </div>
 
-      <!-- Quick Links with Glowing/Hover Effect -->
       <div class="flex items-center gap-3 bg-blue-900/40 p-2 px-4 rounded-2xl border border-blue-800/60 shadow-inner">
         <a href="https://credulousinstitute.in" target="_blank" 
            class="text-blue-200 hover:text-amber-400 font-bold transition-all duration-300 flex items-center gap-1.5 py-1 px-2 rounded-lg hover:bg-blue-800/40">
           <i class="fa-solid fa-globe text-amber-400"></i> Website
         </a>
         <span class="text-blue-700/60 font-bold">|</span>
-        <a href="cics-verification.html" target="_blank" 
+        <a href="https://credulousinstitute.github.io/cics-verification/" target="_blank" 
            class="text-blue-200 hover:text-amber-400 font-bold transition-all duration-300 flex items-center gap-1.5 py-1 px-2 rounded-lg hover:bg-blue-800/40">
           <i class="fa-solid fa-certificate text-amber-400"></i> Verify Certificate
         </a>
@@ -638,10 +662,10 @@
   <!-- EDIT MODAL -->
   <div id="editModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-100">
-			<div>
-  <label class="text-xs font-bold text-slate-600">Student 4-Digit PIN (Admin Only)</label>
-  <input type="text" id="editStudentPin" maxlength="4" placeholder="e.g. 1234" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm mt-1 font-bold text-amber-600">
-</div>
+      <div>
+        <label class="text-xs font-bold text-slate-600">Student 4-Digit PIN (Admin Only)</label>
+        <input type="text" id="editStudentPin" maxlength="4" placeholder="e.g. 1234" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm mt-1 font-bold text-amber-600">
+      </div>
       <div class="flex justify-between items-center border-b border-slate-100 pb-3">
         <h3 class="text-base font-extrabold text-slate-800">Edit Student (<span id="editRegDisplay" class="text-blue-900"></span>)</h3>
         <button onclick="closeEditModal()" class="w-8 h-8 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-500 flex items-center justify-center transition-all"><i class="fa-solid fa-xmark text-base"></i></button>
@@ -665,18 +689,18 @@
         <div>
           <label class="text-xs font-bold text-slate-600">Course</label>
           <select id="editCourse" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm mt-1 bg-white font-medium">
-				<option value="ADCA">ADCA</option>
-				<option value="O Level">O Level</option>
-				<option value="CCC">CCC</option>
-				<option value="Programming Language">Programming Language</option>
-				<option value="Advance MS Office">Advance MS Office</option>
-				<option value="Tally ERP 9 + GST">Tally ERP 9 + GST</option>
-                <option value="Stock Market">Stock Market</option>
-                <option value="DCA">DCA</option>
-                <option value="Digital Marketing">Digital Marketing</option>
-				<option value="Website Development Using AI">Website Development using AI</option>
-                <option value="Competition Typing (Hindi/Eng)">Competition Typing (Hindi/Eng)</option>
-                <option value="Basic Computer">Basic Computer</option>
+            <option value="ADCA">ADCA</option>
+            <option value="O Level">O Level</option>
+            <option value="CCC">CCC</option>
+            <option value="Programming Language">Programming Language</option>
+            <option value="Advance MS Office">Advance MS Office</option>
+            <option value="Tally ERP 9 + GST">Tally ERP 9 + GST</option>
+            <option value="Stock Market">Stock Market</option>
+            <option value="DCA">DCA</option>
+            <option value="Digital Marketing">Digital Marketing</option>
+            <option value="Website Development Using AI">Website Development using AI</option>
+            <option value="Competition Typing (Hindi/Eng)">Competition Typing (Hindi/Eng)</option>
+            <option value="Basic Computer">Basic Computer</option>
           </select>
         </div>
         <div>
@@ -721,14 +745,12 @@
   <!-- RECEIPT MODAL -->
   <div id="receiptModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
-	
-		
       
       <!-- 1. STUDENT COPY -->
       <div id="receiptCard2" class="receiptCard border-2 border-blue-900 p-4 rounded-2xl bg-white shadow-inner relative overflow-hidden">
         <div class="watermark-container">
-		<img src="Institute Logo.webp" alt="Watermark" class="watermark-img">
-		</div>
+          <img src="Institute Logo.webp" alt="Watermark" class="watermark-img">
+        </div>
         <div class="relative z-10">
           <div class="flex justify-between items-center border-b-2 border-dashed border-slate-200 pb-2 mb-2">
             <div class="flex items-center gap-2.5">
@@ -765,7 +787,6 @@
               <span class="font-bold text-slate-800">Amount Paid (<span class="rcpMode"></span>):</span>
               <span class="text-sm font-black text-emerald-700">₹<span class="rcpAmount"></span></span>
             </div>
-			
           </div>
 
           <div class="mt-3 pt-2 border-t border-slate-200 flex justify-between items-end text-[10px] text-slate-400 font-medium">
@@ -777,18 +798,20 @@
           </div>
         </div>
       </div>
-				<!-- CUTTING / SCISSORS LINE (Dono ke beech) -->
+
+      <!-- CUTTING / SCISSORS LINE -->
       <div class="cut-divider relative flex items-center justify-center my-3 select-none pointer-events-none" style="z-index: 30 !important;">
         <div class="w-full border-t-2 border-dashed border-slate-400"></div>
         <span class="absolute bg-white px-3 text-[11px] text-slate-500 font-bold tracking-wider uppercase flex items-center gap-1.5 border border-slate-300 rounded-full py-0.5 shadow-sm" style="background-color: white !important;">
           <i class="fa-solid fa-scissors text-slate-600"></i> Cut Here
         </span>
       </div>
+
       <!-- 2. INSTITUTE COPY -->
       <div id="receiptCard1" class="receiptCard border-2 border-blue-900 p-4 rounded-2xl bg-white shadow-inner relative overflow-hidden">
         <div class="watermark-container">
-		<img src="Institute Logo.webp" alt="Watermark" class="watermark-img">
-		</div>
+          <img src="Institute Logo.webp" alt="Watermark" class="watermark-img">
+        </div>
         <div class="relative z-10">
           <div class="flex justify-between items-center border-b-2 border-dashed border-slate-200 pb-2 mb-2">
             <div class="flex items-center gap-2.5">
@@ -873,10 +896,55 @@
     let currentUserRole = ""; 
     let allStudents = [];
     let allTransactions = [];
+    let allPendingPayments = [];
     
     let adminWrongAttempts = 0;
     let adminLockoutUntil = 0;
     let inactivityTimer = null;
+    let deferredPrompt = null;
+
+    const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    // PWA Install Prompt Handler
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const installBtn = document.getElementById('installAppBtn');
+      if (installBtn) installBtn.classList.remove('hidden');
+    });
+
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        document.getElementById('installAppBtn').classList.add('hidden');
+      }
+      deferredPrompt = null;
+    }
+
+    // Optimized API Call with Timeout & Auto-Retry (Prevents Connection Errors)
+    async function apiPost(payload, retries = 2, timeoutMs = 25000) {
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const response = await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return await response.json();
+        } catch (err) {
+          clearTimeout(timer);
+          if (attempt === retries) throw err;
+          await new Promise(res => setTimeout(res, 1200 * (attempt + 1)));
+        }
+      }
+    }
 
     window.onload = function() {
       if (ADMIN_PIN) {
@@ -884,6 +952,10 @@
       }
       setupInactivityTimer();
     };
+
+    function setupInactivityTimer() {
+      resetInactivityTimer();
+    }
 
     function resetInactivityTimer() {
       clearTimeout(inactivityTimer);
@@ -958,12 +1030,7 @@
 
       toggleLoader(true);
       try {
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "getAdminData", pin: ADMIN_PIN })
-        });
-        const data = await res.json();
-        toggleLoader(false);
+        const data = await apiPost({ action: "getAdminData", pin: ADMIN_PIN });
 
         if (data.status !== "success") {
           adminWrongAttempts++;
@@ -983,7 +1050,7 @@
         adminWrongAttempts = 0; 
         sessionStorage.setItem("cics_pin", ADMIN_PIN);
         currentUserRole = data.role; 
-        allStudents = data.students;
+        allStudents = data.students || [];
         allTransactions = data.transactions || [];
         allPendingPayments = data.pendingPayments || [];
 		
@@ -993,34 +1060,123 @@
         document.getElementById("btnAdminMode").classList.add("hidden");
         document.getElementById("btnLogout").classList.remove("hidden");
         document.getElementById("adminDashboard").classList.remove("hidden");
-		renderPendingPaymentsList();
+        renderPendingPaymentsList();
         resetInactivityTimer();
       } catch (e) {
+        alert("Network slow ya Server busy hai! Kripya dobara Refresh karein.");
+      } finally {
         toggleLoader(false);
-        alert("Connection Error!");
       }
     }
 
+    // Parse Month-Year Key (YYYY-MM) from DD/MM/YYYY or YYYY-MM-DD
+    function extractMonthKey(dateStr) {
+      if (!dateStr) return null;
+      let raw = String(dateStr).trim();
+      if (raw.includes("T")) raw = raw.split("T")[0];
+      raw = raw.split(" ")[0];
+
+      if (raw.includes("/")) {
+        const parts = raw.split("/");
+        if (parts.length === 3 && parts[2].length === 4) {
+          return `${parts[2]}-${parts[1].padStart(2, '0')}`;
+        }
+      } else if (raw.includes("-")) {
+        const parts = raw.split("-");
+        if (parts.length === 3 && parts[0].length === 4) {
+          return `${parts[0]}-${parts[1].padStart(2, '0')}`;
+        }
+      }
+      return null;
+    }
+
+    function formatMonthLabel(monthKey) {
+      const [year, month] = monthKey.split("-");
+      const mIdx = parseInt(month, 10) - 1;
+      return `${MONTH_NAMES[mIdx] || month} ${year}`;
+    }
+
+    function populateMonthFilter() {
+      const select = document.getElementById("monthCollectionFilter");
+      if (!select) return;
+      const previousVal = select.value || "ALL";
+      const monthSet = new Set();
+
+      allTransactions.forEach(t => {
+        const key = extractMonthKey(t.date);
+        if (key) monthSet.add(key);
+      });
+
+      const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
+      select.innerHTML = `<option value="ALL">All Months (Overall)</option>`;
+      sortedMonths.forEach(mKey => {
+        select.innerHTML += `<option value="${mKey}">${formatMonthLabel(mKey)}</option>`;
+      });
+
+      if (previousVal !== "ALL" && monthSet.has(previousVal)) {
+        select.value = previousVal;
+      } else {
+        select.value = "ALL";
+      }
+      updateMonthSummaryCards();
+    }
+
+    function updateMonthSummaryCards() {
+      const select = document.getElementById("monthCollectionFilter");
+      if (!select) return;
+      const selectedMonth = select.value;
+
+      let cashSum = 0;
+      let onlineSum = 0;
+      let grandSum = 0;
+
+      allTransactions.forEach(t => {
+        const key = extractMonthKey(t.date);
+        if (selectedMonth === "ALL" || key === selectedMonth) {
+          const amt = Number(t.amount) || 0;
+          grandSum += amt;
+          const modeLower = String(t.mode || "").toLowerCase();
+          if (modeLower.includes("cash")) {
+            cashSum += amt;
+          } else {
+            onlineSum += amt;
+          }
+        }
+      });
+
+      document.getElementById("monthCashTotal").innerText = "₹" + cashSum.toLocaleString("en-IN");
+      document.getElementById("monthOnlineTotal").innerText = "₹" + onlineSum.toLocaleString("en-IN");
+      document.getElementById("monthGrandTotal").innerText = "₹" + grandSum.toLocaleString("en-IN");
+    }
+
+    function onMonthFilterChange() {
+      updateMonthSummaryCards();
+      renderReceiptsList();
+    }
+
     function updateAdminUI() {
-      let totalColl = 0, totalDue = 0;
+      let totalDue = 0;
       const select = document.getElementById("feeStudentSelect");
       select.innerHTML = `<option value="">-- Choose Student --</option>`;
 
       allStudents.forEach(s => {
-        totalColl += s.paidFees;
-        totalDue += s.dueFees;
+        totalDue += Number(s.dueFees) || 0;
         select.innerHTML += `<option value="${sanitizeHTML(s.regNo)}">${sanitizeHTML(s.regNo)} - ${sanitizeHTML(s.name)} (Due: ₹${s.dueFees})</option>`;
       });
 
+      // Calculate Total Collection directly from allTransactions (remains accurate even if a student is deleted)
+      const totalColl = allTransactions.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+
       document.getElementById("statStudents").innerText = allStudents.length;
-      document.getElementById("statCollected").innerText = "₹" + totalColl;
-      document.getElementById("statDue").innerText = "₹" + totalDue;
+      document.getElementById("statCollected").innerText = "₹" + totalColl.toLocaleString("en-IN");
+      document.getElementById("statDue").innerText = "₹" + totalDue.toLocaleString("en-IN");
 
       const statCollectedBox = document.getElementById("statCollectedBox");
       const statsGridContainer = document.getElementById("statsGridContainer");
       const btnTabDue = document.getElementById("btnTabDue");
       const btnTabManage = document.getElementById("btnTabManage");
       const btnTabReceipts = document.getElementById("btnTabReceipts");
+      const btnTabPending = document.getElementById("btnTabPending");
       const adminTabsGrid = document.getElementById("adminTabsGrid");
 
       if (currentUserRole === "admin") {
@@ -1029,17 +1185,20 @@
         if (btnTabDue) btnTabDue.classList.remove("hidden");
         if (btnTabManage) btnTabManage.classList.remove("hidden");
         if (btnTabReceipts) btnTabReceipts.classList.remove("hidden");
-        if (adminTabsGrid) adminTabsGrid.className = "grid grid-cols-5 bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200 text-[10px] sm:text-xs font-bold text-center gap-1";
+        if (btnTabPending) btnTabPending.classList.remove("hidden");
+        if (adminTabsGrid) adminTabsGrid.className = "grid grid-cols-6 bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200 text-[10px] sm:text-xs font-bold text-center gap-1";
       } else {
         if (statCollectedBox) statCollectedBox.classList.add("hidden");
         if (statsGridContainer) statsGridContainer.className = "grid grid-cols-2 gap-3";
         if (btnTabDue) btnTabDue.classList.add("hidden");
         if (btnTabManage) btnTabManage.classList.add("hidden");
         if (btnTabReceipts) btnTabReceipts.classList.add("hidden");
+        if (btnTabPending) btnTabPending.classList.add("hidden");
         if (adminTabsGrid) adminTabsGrid.className = "grid grid-cols-2 bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200 text-[10px] sm:text-xs font-bold text-center gap-1";
         showAdminTab('tabCollect');
       }
 
+      populateMonthFilter();
       renderDueList();
       renderManageList();
       renderReceiptsList();
@@ -1094,7 +1253,7 @@
       }
     }
 
-	async function submitFeeCollection() {
+    async function submitFeeCollection() {
       const regNo = document.getElementById("feeStudentSelect").value;
       const amount = Number(document.getElementById("feeAmount").value);
       const mode = document.getElementById("feeMode").value;
@@ -1112,9 +1271,8 @@
       }
 
       toggleLoader(true);
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ 
+      try {
+        const data = await apiPost({ 
           action: "collectFee", 
           pin: ADMIN_PIN, 
           regNo, 
@@ -1122,19 +1280,20 @@
           mode, 
           remarks, 
           customDate: formattedFeeDate 
-        })
-      });
-      const data = await res.json();
-      toggleLoader(false);
+        });
 
-      if (data.status !== "success") return alert(data.message);
+        if (data.status !== "success") return alert(data.message);
 
-      document.getElementById("feeAmount").value = "";
-      document.getElementById("feeRemarks").value = "";
-      document.getElementById("feeDateInput").value = ""; 
-      await loginAdmin(true);
-
-      openReceipt(data.receipt);
+        document.getElementById("feeAmount").value = "";
+        document.getElementById("feeRemarks").value = "";
+        document.getElementById("feeDateInput").value = ""; 
+        await loginAdmin(true);
+        openReceipt(data.receipt);
+      } catch (e) {
+        alert("Connection Error! Fee submit nahi ho payi, kripya dobara try karein.");
+      } finally {
+        toggleLoader(false);
+      }
     }
 
     async function submitNewStudent() {
@@ -1145,9 +1304,8 @@
       if (!name || !mobile || !totalFees) return alert("Please fill Name, Mobile and Total Fees!");
 
       toggleLoader(true);
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({
+      try {
+        const data = await apiPost({
           action: "addStudent",
           pin: ADMIN_PIN,
           regNo: document.getElementById("addRegNo").value,
@@ -1157,22 +1315,24 @@
           mobile: mobile,
           totalFees: totalFees,
           initialPay: document.getElementById("addInitialPay").value
-        })
-      });
-      const data = await res.json();
-      toggleLoader(false);
+        });
 
-      if (data.status !== "success") return alert(data.message);
+        if (data.status !== "success") return alert(data.message);
 
-      alert(`Student Added! Reg No: ${data.regNo}`);
-      document.getElementById("addRegNo").value = "";
-      document.getElementById("addName").value = "";
-      document.getElementById("addFather").value = "";
-      document.getElementById("addMobile").value = "";
-      document.getElementById("addTotalFees").value = "";
-      document.getElementById("addInitialPay").value = "0";
-      await loginAdmin(true);
-      showAdminTab("tabCollect");
+        alert(`Student Added! Reg No: ${data.regNo}`);
+        document.getElementById("addRegNo").value = "";
+        document.getElementById("addName").value = "";
+        document.getElementById("addFather").value = "";
+        document.getElementById("addMobile").value = "";
+        document.getElementById("addTotalFees").value = "";
+        document.getElementById("addInitialPay").value = "0";
+        await loginAdmin(true);
+        showAdminTab("tabCollect");
+      } catch (e) {
+        alert("Connection Error! Student save nahi ho paya, kripya dobara try karein.");
+      } finally {
+        toggleLoader(false);
+      }
     }
 
     function renderDueList() {
@@ -1192,6 +1352,7 @@
         return;
       }
 
+      let html = "";
       defaulters.forEach(s => {
         const msg = encodeURIComponent(`Namaste ${s.name},\n\nCredulous Institute mein aapke ${s.course} course ki baki fees ₹${s.dueFees} due hai (Reg: ${s.regNo}). Kripya samay par jama karein.`);
         
@@ -1200,7 +1361,7 @@
         const safeCourse = sanitizeHTML(s.course);
         const safeMobile = sanitizeHTML(s.mobile);
 
-        container.innerHTML += `
+        html += `
           <div class="flex justify-between items-center p-3.5 bg-slate-50/70 rounded-2xl border border-slate-100 hover:bg-slate-50 transition-all">
             <div>
               <span class="text-[10px] font-extrabold bg-blue-100 text-blue-900 px-2.5 py-0.5 rounded-full">${safeRegNo}</span>
@@ -1212,6 +1373,7 @@
             </a>
           </div>`;
       });
+      container.innerHTML = html;
     }
 
     function renderManageList() {
@@ -1231,6 +1393,7 @@
         return;
       }
 
+      let html = "";
       filtered.forEach(s => {
         const safeRegNo = sanitizeHTML(s.regNo);
         const safeName = sanitizeHTML(s.name);
@@ -1242,7 +1405,7 @@
             <button onclick="openEditModal('${safeRegNo}')" class="bg-blue-50 hover:bg-blue-100 text-blue-900 px-3 py-2 rounded-xl text-xs font-bold transition-all"><i class="fa-solid fa-pen"></i></button>
             <button onclick="deleteStudentRecord('${safeRegNo}', '${safeName}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 px-3 py-2 rounded-xl text-xs font-bold transition-all"><i class="fa-solid fa-trash"></i></button>`;
         }
-        container.innerHTML += `
+        html += `
           <div class="flex justify-between items-center p-3.5 bg-slate-50/70 rounded-2xl border border-slate-100">
             <div>
               <span class="text-[10px] font-extrabold bg-blue-100 text-blue-900 px-2.5 py-0.5 rounded-full">${safeRegNo}</span>
@@ -1252,19 +1415,28 @@
             <div class="flex gap-1.5 shrink-0">${actionButtons}</div>
           </div>`;
       });
+      container.innerHTML = html;
     }
 
     function renderReceiptsList() {
       const q = document.getElementById("searchReceiptInput").value.toLowerCase();
+      const monthFilterEl = document.getElementById("monthCollectionFilter");
+      const selectedMonth = monthFilterEl ? monthFilterEl.value : "ALL";
       const container = document.getElementById("receiptsListContainer");
       container.innerHTML = "";
 
-      const filtered = allTransactions.filter(t => String(t.receiptNo).toLowerCase().includes(q) || String(t.name).toLowerCase().includes(q));
+      const filtered = allTransactions.filter(t => {
+        const matchesSearch = String(t.receiptNo).toLowerCase().includes(q) || String(t.name).toLowerCase().includes(q) || String(t.regNo).toLowerCase().includes(q);
+        const matchesMonth = selectedMonth === "ALL" || extractMonthKey(t.date) === selectedMonth;
+        return matchesSearch && matchesMonth;
+      });
+
       if (filtered.length === 0) {
         container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No receipts found.</p>`;
         return;
       }
 
+      let html = "";
       filtered.forEach(t => {
         const safeReceiptNo = sanitizeHTML(t.receiptNo);
         const safeName = sanitizeHTML(t.name);
@@ -1274,7 +1446,7 @@
 
         let editBtn = currentUserRole === "admin" ? `<button onclick="openEditReceiptModal('${safeReceiptNo}', '${safeDate}', '${safeRemarks || ''}', ${t.amount})" class="bg-amber-50 hover:bg-amber-100 text-amber-700 px-3 py-2 rounded-xl text-xs font-bold transition-all"><i class="fa-solid fa-pen"></i></button>` : "";
         let deleteBtn = currentUserRole === "admin" ? `<button onclick="deleteOldReceipt('${safeReceiptNo}', '${safeName}', ${t.amount})" class="bg-rose-50 hover:bg-rose-100 text-rose-700 px-3 py-2 rounded-xl text-xs font-bold transition-all"><i class="fa-solid fa-trash"></i></button>` : "";
-        container.innerHTML += `
+        html += `
           <div class="flex justify-between items-center p-3.5 bg-slate-50/70 rounded-2xl border border-slate-100">
             <div>
               <div class="flex items-center gap-1.5">
@@ -1291,6 +1463,7 @@
             </div>
           </div>`;
       });
+      container.innerHTML = html;
     }
 
     function numberToWords(n) {
@@ -1315,12 +1488,16 @@
     async function deleteOldReceipt(receiptNo, name, amount) {
       if (!confirm(`Delete Receipt "${receiptNo}" (${name} - ₹${amount})?`)) return;
       toggleLoader(true);
-      const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "deleteTransaction", pin: ADMIN_PIN, receiptNo }) });
-      const data = await res.json();
-      toggleLoader(false);
-      if (data.status !== "success") return alert(data.message);
-      alert(data.message);
-      await loginAdmin(true);
+      try {
+        const data = await apiPost({ action: "deleteTransaction", pin: ADMIN_PIN, receiptNo });
+        if (data.status !== "success") return alert(data.message);
+        alert(data.message);
+        await loginAdmin(true);
+      } catch (e) {
+        alert("Connection Error! Receipt delete nahi ho payi.");
+      } finally {
+        toggleLoader(false);
+      }
     }
 
     function openEditModal(regNo) {
@@ -1333,6 +1510,7 @@
       document.getElementById("editMobile").value = st.mobile || "";
       document.getElementById("editCourse").value = st.course;
       document.getElementById("editTotalFees").value = st.totalFees;
+      document.getElementById("editStudentPin").value = st.pin || st.studentPin || "";
       document.getElementById("editModal").classList.remove("hidden");
     }
 
@@ -1364,32 +1542,36 @@
       if (!confirm(`Kya aap "${name} (${regNo})" ke data ko update karna chahte hain?`)) return;
 
       toggleLoader(true);
-      const res = await fetch(SCRIPT_URL, { 
-        method: "POST", 
-        body: JSON.stringify({ action: "editStudent", pin: ADMIN_PIN, regNo, name, fatherName, mobile, course, totalFees, studentPin }) 
-      });
-      const data = await res.json();
-      toggleLoader(false);
-      
-      if (data.status !== "success") return alert(data.message);
-      closeEditModal();
-      alert(data.message);
-      await loginAdmin(true);
+      try {
+        const data = await apiPost({ action: "editStudent", pin: ADMIN_PIN, regNo, name, fatherName, mobile, course, totalFees, studentPin });
+        if (data.status !== "success") return alert(data.message);
+        closeEditModal();
+        alert(data.message);
+        await loginAdmin(true);
+      } catch (e) {
+        alert("Connection Error! Student update nahi ho paya.");
+      } finally {
+        toggleLoader(false);
+      }
     }
 		
     async function deleteStudentRecord(regNo, name) {
       if (!confirm(`Delete "${name} (${regNo})"?`)) return;
       const delTxn = confirm(`Purani receipts bhi delete karni hain?\nOK = Sab delete karein\nCancel = Sirf Student hatayein`);
       toggleLoader(true);
-      const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "deleteStudent", pin: ADMIN_PIN, regNo, deleteTransactions: delTxn }) });
-      const data = await res.json();
-      toggleLoader(false);
-      if (data.status !== "success") return alert(data.message);
-      alert(data.message);
-      await loginAdmin(true);
+      try {
+        const data = await apiPost({ action: "deleteStudent", pin: ADMIN_PIN, regNo, deleteTransactions: delTxn });
+        if (data.status !== "success") return alert(data.message);
+        alert(data.message);
+        await loginAdmin(true);
+      } catch (e) {
+        alert("Connection Error! Student delete nahi ho paya.");
+      } finally {
+        toggleLoader(false);
+      }
     }
 
-	function openReceipt(r) {
+    function openReceipt(r) {
       let formattedDate = r.date || "-";
       
       if (r.date) {
@@ -1433,12 +1615,7 @@
 
       toggleLoader(true);
       try {
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "verifyStudentPin", regNo: regNo, pin: pin })
-        });
-        const data = await res.json();
-        toggleLoader(false);
+        const data = await apiPost({ action: "verifyStudentPin", regNo: regNo, pin: pin });
 
         if (data.status !== "success") {
           studentWrongAttempts++;
@@ -1448,14 +1625,11 @@
             const failedRegNo = document.getElementById("studentRegInput").value.trim().toUpperCase();
             const fallbackMob = document.getElementById("fallbackMobileInput").value.trim();
 
-            fetch(SCRIPT_URL, {
-              method: "POST",
-              body: JSON.stringify({ 
-                action: "logFallbackLogin", 
-                regNo: failedRegNo, 
-                mobile: fallbackMob 
-              })
-            });
+            apiPost({ 
+              action: "logFallbackLogin", 
+              regNo: failedRegNo, 
+              mobile: fallbackMob 
+            }, 0).catch(() => {});
 
             return alert("5 baar galat PIN darj ho chuka hai. Kripya apne Mobile Number se login karein.");
           }
@@ -1471,20 +1645,16 @@
         
         checkStudentStatusDirect(regNo); 
       } catch (e) {
-        toggleLoader(false);
         alert("Server Connection Error!");
+      } finally {
+        toggleLoader(false);
       }
     }
 
     async function checkStudentStatusDirect(regNo) {
       toggleLoader(true);
       try {
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "getStudentStatus", query: regNo })
-        });
-        const data = await res.json(); 
-        toggleLoader(false);		
+        const data = await apiPost({ action: "getStudentStatus", query: regNo });
 
         if (data.status !== "success") return alert(data.message);
 
@@ -1507,59 +1677,60 @@
             histDiv.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">No payment history found.</p>`;
           } else {
             data.history.forEach(h => { 
-            let formattedDate = "-";
-            try {
-              if (h.date) {
-                let rawDateStr = String(h.date).trim();
-                
-                if (rawDateStr.includes("T")) {
-                  rawDateStr = rawDateStr.split("T")[0];
-                }
+              let formattedDate = "-";
+              try {
+                if (h.date) {
+                  let rawDateStr = String(h.date).trim();
+                  
+                  if (rawDateStr.includes("T")) {
+                    rawDateStr = rawDateStr.split("T")[0];
+                  }
 
-                if (rawDateStr.includes("-")) {
-                  let p = rawDateStr.split("-"); 
-                  if (p.length === 3) {
-                    formattedDate = `${p[2]}/${p[1]}/${p[0]}`; 
-                  }
-                } 
-                else if (rawDateStr.includes("/")) {
-                  formattedDate = rawDateStr.split(" ")[0]; 
-                } 
-                else {
-                  let d = new Date(rawDateStr);
-                  if (!isNaN(d.getTime())) {
-                    formattedDate = d.toLocaleDateString('en-GB');
-                  } else {
-                    formattedDate = rawDateStr;
+                  if (rawDateStr.includes("-")) {
+                    let p = rawDateStr.split("-"); 
+                    if (p.length === 3) {
+                      formattedDate = `${p[2]}/${p[1]}/${p[0]}`; 
+                    }
+                  } 
+                  else if (rawDateStr.includes("/")) {
+                    formattedDate = rawDateStr.split(" ")[0]; 
+                  } 
+                  else {
+                    let d = new Date(rawDateStr);
+                    if (!isNaN(d.getTime())) {
+                      formattedDate = d.toLocaleDateString('en-GB');
+                    } else {
+                      formattedDate = rawDateStr;
+                    }
                   }
                 }
+              } catch (err) {
+                formattedDate = h.date || "-";
               }
-            } catch (err) {
-              formattedDate = h.date || "-";
-            }
 
-            const safeHAmount = sanitizeHTML(h.amount);
-            const safeHMode = sanitizeHTML(h.mode);
-            const safeHRemarks = sanitizeHTML(h.remarks);
-            const safeHReceiptNo = sanitizeHTML(h.receiptNo);
+              const safeHAmount = sanitizeHTML(h.amount);
+              const safeHMode = sanitizeHTML(h.mode);
+              const safeHRemarks = sanitizeHTML(h.remarks);
+              const safeHReceiptNo = sanitizeHTML(h.receiptNo);
 
-            histDiv.innerHTML += `
-              <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl border border-slate-100">
-                <div>
-                  <p class="font-extrabold text-slate-800">₹${safeHAmount} <span class="text-xs font-normal text-slate-500">(${safeHMode})</span></p>
-                  <p class="text-[11px] text-slate-500">${safeHRemarks} | Receipt: ${safeHReceiptNo}</p>
-                </div>
-                <span class="text-xs font-bold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200">${formattedDate}</span>
-              </div>`;
-          });
+              histDiv.innerHTML += `
+                <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl border border-slate-100">
+                  <div>
+                    <p class="font-extrabold text-slate-800">₹${safeHAmount} <span class="text-xs font-normal text-slate-500">(${safeHMode})</span></p>
+                    <p class="text-[11px] text-slate-500">${safeHRemarks} | Receipt: ${safeHReceiptNo}</p>
+                  </div>
+                  <span class="text-xs font-bold text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200">${formattedDate}</span>
+                </div>`;
+            });
           }
         }
 
         const resDiv = document.getElementById("studentResult");
         if (resDiv) resDiv.classList.remove("hidden");
       } catch (e) {
-        toggleLoader(false);
         alert("Server Connection Error!");
+      } finally {
+        toggleLoader(false);
       }
     }
 
@@ -1570,12 +1741,9 @@
       alert("Contact Institute Office for Password Change");
       toggleLoader(true);
       try {
-        await fetch(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "logFallbackLogin", mobile: mob })
-        });
-        toggleLoader(false);
+        await apiPost({ action: "logFallbackLogin", mobile: mob }, 0);
       } catch (e) {
+      } finally {
         toggleLoader(false);
       }
 
@@ -1584,7 +1752,7 @@
       checkStudentStatusDirect(mob);
     }
 
-	function openEditReceiptModal(receiptNo, date, remarks, amount) {
+    function openEditReceiptModal(receiptNo, date, remarks, amount) {
       document.getElementById("editReceiptNoDisplay").innerText = receiptNo;
       document.getElementById("editReceiptNoVal").value = receiptNo;
       
@@ -1633,25 +1801,26 @@
       }
 
       toggleLoader(true);
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({
+      try {
+        const data = await apiPost({
           action: "editTransaction",
           pin: ADMIN_PIN,
           receiptNo: receiptNo,
           newDate: finalDateStr, 
           newAmount: Number(newAmount),
           newRemarks: newRemarks
-        })
-      });
-      const data = await res.json();
-      toggleLoader(false);
+        });
 
-      if (data.status !== "success") return alert(data.message);
+        if (data.status !== "success") return alert(data.message);
 
-      closeEditReceiptModal();
-      alert(data.message);
-      await loginAdmin(true);
+        closeEditReceiptModal();
+        alert(data.message);
+        await loginAdmin(true);
+      } catch (e) {
+        alert("Connection Error! Receipt update nahi ho payi.");
+      } finally {
+        toggleLoader(false);
+      }
     }
 
     async function submitStudentOnlinePayment() {
@@ -1663,24 +1832,17 @@
 
       toggleLoader(true);
       try {
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "submitPendingPayment", regNo: regNo, amount: amount, remarks: remarks })
-        });
-        const data = await res.json();
-        toggleLoader(false);
-
+        const data = await apiPost({ action: "submitPendingPayment", regNo: regNo, amount: amount, remarks: remarks });
         if (data.status !== "success") return alert(data.message);
         alert(data.message);
         document.getElementById("stOnlineAmount").value = "";
         document.getElementById("stOnlineRemarks").value = "";
       } catch (e) {
-        toggleLoader(false);
         alert("Server Error!");
+      } finally {
+        toggleLoader(false);
       }
     }
-
-    let allPendingPayments = [];
 
     function renderPendingPaymentsList() {
       const container = document.getElementById("pendingListContainer");
@@ -1696,6 +1858,7 @@
         return;
       }
 
+      let html = "";
       allPendingPayments.forEach(p => {
         const safePaymentId = sanitizeHTML(p.paymentId);
         const safeName = sanitizeHTML(p.name);
@@ -1703,7 +1866,7 @@
         const safeDate = sanitizeHTML(p.date);
         const safeRemarks = sanitizeHTML(p.remarks);
 
-        container.innerHTML += `
+        html += `
           <div class="flex justify-between items-center p-3.5 bg-slate-50/70 rounded-2xl border border-slate-100">
             <div>
               <div class="flex items-center gap-1.5">
@@ -1719,40 +1882,41 @@
             </div>
           </div>`;
       });
+      container.innerHTML = html;
     }
 
     async function approveOnlinePayment(paymentId) {
       if (!confirm(`Is payment request ko approve karein aur receipt generate karein?`)) return;
       toggleLoader(true);
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "approvePayment", pin: ADMIN_PIN, paymentId: paymentId })
-      });
-      const data = await res.json();
-      toggleLoader(false);
-
-      if (data.status !== "success") return alert(data.message);
-      alert(data.message);
-      await loginAdmin(true);
-      if (data.receipt) openReceipt(data.receipt);
+      try {
+        const data = await apiPost({ action: "approvePayment", pin: ADMIN_PIN, paymentId: paymentId });
+        if (data.status !== "success") return alert(data.message);
+        alert(data.message);
+        await loginAdmin(true);
+        if (data.receipt) openReceipt(data.receipt);
+      } catch (e) {
+        alert("Connection Error! Payment approve nahi ho payi.");
+      } finally {
+        toggleLoader(false);
+      }
     }
 
     async function rejectOnlinePayment(paymentId) {
       if (!confirm(`Kya aap is payment request ko reject karna chahte hain?`)) return;
       toggleLoader(true);
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "rejectPayment", pin: ADMIN_PIN, paymentId: paymentId })
-      });
-      const data = await res.json();
-      toggleLoader(false);
-
-      if (data.status !== "success") return alert(data.message);
-      alert(data.message);
-      await loginAdmin(true);
+      try {
+        const data = await apiPost({ action: "rejectPayment", pin: ADMIN_PIN, paymentId: paymentId });
+        if (data.status !== "success") return alert(data.message);
+        alert(data.message);
+        await loginAdmin(true);
+      } catch (e) {
+        alert("Connection Error! Payment reject nahi ho payi.");
+      } finally {
+        toggleLoader(false);
+      }
     }
 	
-	// QR Zoom Functions
+    // QR Zoom Functions
     function openQrZoom() {
       document.getElementById("qrZoomModal").classList.remove("hidden");
     }
@@ -1768,25 +1932,22 @@
         return;
       }
       
-      // Yahan apni ya institute ki UPI ID aur Name daal dein (jaise okaxis, okybl, paytm etc.)
-      const upiID = "8864901598@ybl"; // Aap ise apni asli UPI ID se badal sakte hain
+      const upiID = "8864901598@ybl";
       const merchantName = "Credulous Institute";
       
       const upiUrl = `upi://pay?pa=${upiID}&pn=${encodeURIComponent(merchantName)}&am=${amount}&cu=INR`;
       window.location.href = upiUrl;
     }
 	
-	if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function() {
-    navigator.serviceWorker.register('sw.js').then(function(registration) {
-      console.log('ServiceWorker registration successful');
-    }, function(err) {
-      console.log('ServiceWorker registration failed: ', err);
-    });
-  });
-}
-		
-	
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('sw.js').then(function(registration) {
+          console.log('ServiceWorker registration successful');
+        }, function(err) {
+          console.log('ServiceWorker registration failed: ', err);
+        });
+      });
+    }
   </script>
 </body>
 </html>
