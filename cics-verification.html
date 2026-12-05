@@ -243,7 +243,7 @@
     .card-watermark {
       position: absolute;
       inset: 0;
-      padding-top: 150px;
+      padding-top: 78px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -338,12 +338,14 @@
       border: 1px solid #d5e2f0;
     }
     .student-photo {
-      width: 98px;
-      height: 116px;
-      object-fit: cover;
+      width: 102px;
+      height: 118px;
+      object-fit: contain;
+      object-position: center top;
       border-radius: 8px;
       border: 2px solid var(--primary);
-      background: #ffffff;
+      background: #f8fafc;
+      padding: 2px;
       flex-shrink: 0;
       box-shadow: 0 3px 8px rgba(0,0,0,0.1);
     }
