@@ -4,98 +4,475 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CICS Computer Institute, Sachendi - Certificate Verification</title>
+  <!-- Browser Tab Favicon (Logo) -->
+  <link rel="icon" type="image/webp" href="Institute%20Logo.webp">
   <style>
     :root {
       --primary: #003366;
+      --primary-dark: #001d3d;
+      --primary-mid: #004080;
       --accent: #28a745;
+      --accent-dark: #1e7e34;
       --danger: #dc3545;
       --light: #f8f9fa;
+      --gold: #d4af37;
     }
+    * { box-sizing: border-box; }
     body {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       margin: 0;
-      background-color: #f4f6f9;
+      background-color: #eef3f8;
+      background-image:
+        radial-gradient(rgba(0, 51, 102, 0.07) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(255,255,255,0.6), rgba(238,243,248,0.9));
+      background-size: 22px 22px, 100% 100%;
       color: #333;
     }
     header {
-      background-color: var(--primary);
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 58%, var(--primary-mid) 100%);
       color: white;
-      padding: 20px 10px;
-      text-align: center;
+      padding: 22px 18px;
+      border-bottom: 4px solid var(--gold);
+      box-shadow: 0 6px 20px rgba(0, 29, 61, 0.24);
     }
-    header h1 { margin: 0; font-size: 1.8rem; }
-    header p { margin: 5px 0 0; font-size: 0.95rem; opacity: 0.9; }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      text-align: left;
+    }
+    .header-logo {
+      width: 66px;
+      height: 66px;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 5px;
+      border-radius: 12px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.78rem;
+      letter-spacing: 0.4px;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    header p {
+      margin: 6px 0 0;
+      font-size: 0.95rem;
+      opacity: 0.94;
+    }
+    .main-site-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.22s ease;
+      backdrop-filter: blur(4px);
+    }
+    .main-site-btn:hover {
+      background: var(--gold);
+      color: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+    }
     
     .container {
-      max-width: 600px;
-      margin: 30px auto;
+      max-width: 680px;
+      margin: 34px auto;
       background: white;
-      padding: 25px;
-      border-radius: 8px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      padding: 28px 26px;
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0, 34, 68, 0.12);
+      border-top: 4px solid var(--primary);
     }
-    h2 { text-align: center; color: var(--primary); margin-top: 0; }
-    
+    h2 {
+      text-align: center;
+      color: var(--primary);
+      margin-top: 0;
+      font-size: 1.48rem;
+    }
+    .trust-strip {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .trust-pill {
+      background: #f0f5fb;
+      color: var(--primary);
+      border: 1px solid #d5e2f0;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    #searchSection {
+      transition: opacity 0.2s ease;
+    }
     .form-group {
       display: flex;
       gap: 10px;
-      margin-top: 20px;
+      margin-top: 22px;
     }
     input[type="text"] {
       flex: 1;
-      padding: 12px;
-      border: 1px solid #ccc;
-      border-radius: 5px;
+      padding: 12px 14px;
+      border: 1.5px solid #c5d0dc;
+      border-radius: 8px;
       font-size: 1rem;
       text-transform: uppercase;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 51, 102, 0.14);
     }
     button {
-      background-color: var(--primary);
+      background: linear-gradient(135deg, var(--primary), var(--primary-mid));
       color: white;
       border: none;
-      padding: 12px 20px;
-      border-radius: 5px;
+      padding: 12px 22px;
+      border-radius: 8px;
       font-size: 1rem;
+      font-weight: 600;
       cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
     }
-    button:hover { opacity: 0.9; }
+    button:hover {
+      opacity: 0.96;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 51, 102, 0.25);
+    }
+
+    /* Centered Re-Verify Bar */
+    .reverify-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      background: linear-gradient(180deg, #f8fbff 0%, #eef4fb 100%);
+      border: 1px solid #cfe0f2;
+      border-radius: 10px;
+    }
+    .reverify-label {
+      font-size: 0.88rem;
+      color: #1e293b;
+      font-weight: 600;
+    }
+    .reverify-btn {
+      background: linear-gradient(135deg, var(--primary), var(--primary-mid));
+      color: #ffffff;
+      padding: 9px 18px;
+      font-size: 0.86rem;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .loader-box {
+      text-align: center;
+      padding: 18px;
+      color: var(--primary);
+      font-weight: 600;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+    }
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid #dbeafe;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      margin: 0 auto 8px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
 
     #result { margin-top: 25px; }
+
+    /* Official Centered Logo Watermark Overlay */
     .card {
-      border: 1px solid #e0e0e0;
+      border: 1px solid #cfd9e4;
+      border-top: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 20px;
+      background-color: #ffffff;
+      box-shadow: 0 8px 22px rgba(0, 34, 68, 0.08);
+      position: relative;
+      overflow: hidden;
+      animation: fadeSlideUp 0.28s ease-out;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card-content {
+      position: relative;
+      z-index: 1;
+    }
+    .card-watermark {
+      position: absolute;
+      inset: 0;
+      padding-top: 150px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.14;
+    }
+    .card-watermark img {
+      width: 195px;
+      height: 195px;
+      object-fit: contain;
+    }
+    .card-watermark span {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--primary);
+      text-transform: uppercase;
+      white-space: nowrap;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 3px 12px;
+      border-radius: 4px;
+    }
+    .card-invalid {
+      border-top-color: var(--danger);
+    }
+
+    .doc-sub-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--primary);
+      background: #eef4fb;
+      padding: 6px 10px;
       border-radius: 6px;
-      padding: 15px;
-      background-color: var(--light);
+      margin-bottom: 12px;
+      border: 1px solid #d5e3f3;
+    }
+    .cert-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .official-seal {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #e8f8ee, #dcf3e4);
+      color: var(--accent-dark);
+      border: 1px solid #28a745;
+      padding: 5px 13px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
     }
     .badge-valid {
       background-color: var(--accent);
       color: white;
-      padding: 4px 8px;
-      border-radius: 4px;
+      padding: 4px 11px;
+      border-radius: 5px;
       font-weight: bold;
-      float: right;
+      font-size: 0.85rem;
     }
     .badge-invalid {
       background-color: var(--danger);
       color: white;
-      padding: 4px 8px;
-      border-radius: 4px;
+      padding: 4px 11px;
+      border-radius: 5px;
       font-weight: bold;
+    }
+    .student-profile-row {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 14px;
+      background: linear-gradient(135deg, #f3f7fc, #e9f1fa);
+      border-radius: 9px;
+      border: 1px solid #d5e2f0;
+    }
+    .student-photo {
+      width: 98px;
+      height: 116px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid var(--primary);
+      background: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    }
+    .student-summary h4 {
+      margin: 0 0 6px;
+      color: var(--primary);
+      font-size: 1.14rem;
+    }
+    .student-summary p {
+      margin: 4px 0;
+      font-size: 0.88rem;
+      color: #334155;
+    }
+
+    .record-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0 12px;
+      padding-bottom: 7px;
+      border-bottom: 2px solid #dce6f2;
+      color: var(--primary);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .record-heading::before {
+      content: "";
+      width: 4px;
+      height: 18px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, var(--primary), var(--gold));
     }
     .data-row {
       display: flex;
       justify-content: space-between;
-      padding: 8px 0;
-      border-bottom: 1px solid #eee;
+      align-items: center;
+      padding: 9px 12px;
+      margin-bottom: 6px;
+      background-color: #ffffff;
+      border: 1px solid #e2eaf3;
+      border-left: 3.5px solid var(--primary);
+      border-radius: 6px;
+      gap: 12px;
+      transition: background-color 0.18s ease, border-left-color 0.18s ease;
     }
-    .data-row:last-child { border-bottom: none; }
-	/* Footer Styling */
+    .data-row:nth-child(even) {
+      background-color: #f6f9fd;
+    }
+    .data-row:hover {
+      background-color: #edf4fc;
+      border-left-color: var(--gold);
+    }
+    .data-row:last-child {
+      margin-bottom: 0;
+    }
+    .data-row strong {
+      color: #002244;
+      font-size: 0.9rem;
+    }
+    .data-row span {
+      color: #1e293b;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-align: right;
+    }
+    .grade-chip {
+      display: inline-block;
+      background: #e6f6ec;
+      color: var(--accent-dark);
+      border: 1px solid #9fd6b3;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .cert-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.82rem;
+      color: #475569;
+    }
+    .action-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .print-btn {
+      background: linear-gradient(135deg, #218838, #1e7e34);
+      color: #fff;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      border-radius: 6px;
+    }
+    .copy-btn {
+      background: #ffffff;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      border-radius: 6px;
+    }
+    .copy-btn:hover {
+      background: #eef4fb;
+    }
+    .cert-disclaimer {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid #e9eef5;
+      font-size: 0.74rem;
+      line-height: 1.45;
+      color: #64748b;
+    }
+
+    /* Footer Styling */
     footer {
       background-color: #002244;
       color: #ffffff;
       padding: 40px 20px 20px;
       margin-top: 50px;
       font-size: 0.9rem;
+      border-top: 3px solid var(--gold);
     }
 
     .footer-container {
@@ -211,15 +588,88 @@
       color: #aaaaaa;
       font-size: 0.85rem;
     }
+
+    @media (max-width: 680px) {
+      .header-brand {
+        justify-content: center;
+        text-align: center;
+      }
+      .header-left {
+        justify-content: center;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .form-group {
+        flex-direction: column;
+      }
+      .student-profile-row {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .data-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+      }
+      .data-row span {
+        text-align: left;
+      }
+      .card-watermark {
+        padding-top: 110px;
+      }
+      .card-watermark img {
+        width: 165px;
+        height: 165px;
+      }
+      .card-watermark span {
+        font-size: 0.72rem;
+        letter-spacing: 1.4px;
+      }
+    }
+
+    @media print {
+      header, footer, #searchSection, .reverify-bar, .container > h2, .container > p, .trust-strip, .action-btns {
+        display: none !important;
+      }
+      body { background: #fff; background-image: none; }
+      .container { box-shadow: none; border: none; margin: 0; padding: 0; max-width: 100%; }
+      .card {
+        border: 2px solid #003366;
+        background: #fff;
+        box-shadow: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .card-watermark {
+        opacity: 0.11 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .data-row {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        border-left: 3.5px solid #003366 !important;
+      }
+    }
   </style>
 </head>
 
 <body>
 
   <header>
-
-    <h1>Credulous Institute of Computer Science</h1>
-    <p>Gayatri Nagar, Sachendi, Kanpur Nagar | Certificate Verification Portal</p>
+    <div class="header-brand">
+      <div class="header-left">
+        <img src="Institute%20Logo.webp" alt="Credulous Institute Logo" class="header-logo" onerror="this.style.display='none'">
+        <div>
+          <h1>Credulous Institute of Computer Science</h1>
+          <p>Gayatri Nagar, Sachendi, Kanpur Nagar | Official Certificate Verification Portal</p>
+        </div>
+      </div>
+      <a href="https://credulousinstitute.in" target="_blank" rel="noopener" class="main-site-btn">🌐 Main Website</a>
+    </div>
   </header>
 
   <div class="container">
@@ -227,10 +677,17 @@
     <p style="text-align: center; font-size: 0.9rem; color: #666;">
       Enter the Registration/Certificate Number printed on your Certificate .
     </p>
+    <div class="trust-strip">
+      <span class="trust-pill">✔ Official Institute Record</span>
+      <span class="trust-pill">⚡ QR Auto-Verify Ready</span>
+      <span class="trust-pill">🖨 Printable Slip</span>
+    </div>
 
-    <div class="form-group">
-      <input type="text" id="regInput" placeholder="e.g. CICS-ADCA12-2XXX">
-      <button onclick="verifyCertificate()">Verify</button>
+    <div id="searchSection">
+      <div class="form-group">
+        <input type="text" id="regInput" placeholder="e.g. CICS-ADCA12-2XXX" onkeydown="if(event.key==='Enter') verifyCertificate()">
+        <button onclick="verifyCertificate()">Verify</button>
+      </div>
     </div>
 
     <div id="result"></div>
@@ -239,13 +696,17 @@
   <script>
     // Paste your Google Web App URL here
     const API_URL = "https://script.google.com/macros/s/AKfycbyq-fLHe8n_yqQeRA5hj5dXqGB27FuV-I4VwOdBG6YymV6WrZxWA1fST75SR9itu5ax/exec";
+    const DEFAULT_STUDENT_PHOTO = "Institute%20Logo.webp";
+    const CERT_IMAGE_FOLDER = "CertImage/";
+    let verifySource = "Manual Entry";
 
     window.onload = function() {
       const urlParams = new URLSearchParams(window.location.search);
-      const reg = urlParams.get('reg');
+      const reg = urlParams.get('reg') || urlParams.get('id') || urlParams.get('cert_id');
       if (reg) {
+        verifySource = "QR Code / Direct Link";
         document.getElementById('regInput').value = reg;
-        verifyCertificate();
+        verifyCertificate(true);
       }
     };
 	
@@ -262,18 +723,85 @@
       return `${day}-${month}-${year}`;
     }
 
-    function verifyCertificate() {
+    function resolveStudentPhoto(rawPhoto, regNumber) {
+      const val = (rawPhoto || "").toString().trim();
+      if (val) {
+        if (/^(https?:\/\/|\/|\.\/|\.\.\/|CertImage\/)/i.test(val)) {
+          return val;
+        }
+        return CERT_IMAGE_FOLDER + val;
+      }
+
+      const cleanReg = (regNumber || "").toString().trim();
+      if (cleanReg) {
+        return `${CERT_IMAGE_FOLDER}${encodeURIComponent(cleanReg)}.jpg`;
+      }
+      return DEFAULT_STUDENT_PHOTO;
+    }
+
+    function generateRefCode(regNo, studentName) {
+      const raw = `${regNo || ''}|${studentName || ''}`;
+      let hash = 0;
+      for (let i = 0; i < raw.length; i++) {
+        hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+        hash |= 0;
+      }
+      return "CICS-VR-" + Math.abs(hash).toString(16).toUpperCase().padStart(6, "0").slice(0, 6);
+    }
+
+    function getDeviceSummary() {
+      const ua = navigator.userAgent || "";
+      const isMobile = /Android|iPhone|iPad|Mobile/i.test(ua);
+      const os = /Windows/i.test(ua) ? "Windows"
+        : /Android/i.test(ua) ? "Android"
+        : /iPhone|iPad/i.test(ua) ? "iOS"
+        : /Mac/i.test(ua) ? "Mac"
+        : /Linux/i.test(ua) ? "Linux" : "Other";
+      return `${isMobile ? "Mobile" : "Desktop"} (${os})`;
+    }
+
+    function copyVerifyLink(regNo, btnEl) {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = `${baseUrl}?reg=${encodeURIComponent(regNo)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(() => {
+          const oldText = btnEl.textContent;
+          btnEl.textContent = "✔ Link Copied";
+          setTimeout(() => { btnEl.textContent = oldText; }, 1800);
+        });
+      }
+    }
+
+    function resetToSearch() {
+      const searchSec = document.getElementById('searchSection');
+      const resultDiv = document.getElementById('result');
+      const inputEl = document.getElementById('regInput');
+
+      resultDiv.innerHTML = "";
+      if (searchSec) {
+        searchSec.style.display = "block";
+      }
+      if (inputEl) {
+        inputEl.value = "";
+        inputEl.focus();
+      }
+    }
+
+    function verifyCertificate(fromUrl = false) {
       const regNo = document.getElementById('regInput').value.trim();
       const resultDiv = document.getElementById('result');
+      if (!fromUrl) verifySource = "Manual Entry";
 
       if (!regNo) {
         alert("Please enter a Registration Number");
         return;
       }
 
-      resultDiv.innerHTML = "<p style='text-align:center;'>Searching record...</p>";
+      resultDiv.innerHTML = `<div class="loader-box"><div class="spinner"></div>Searching official record...</div>`;
 
-      fetch(`${API_URL}?reg=${encodeURIComponent(regNo)}`, {
+      const queryParams = `reg=${encodeURIComponent(regNo)}&src=${encodeURIComponent(verifySource)}&dev=${encodeURIComponent(getDeviceSummary())}`;
+
+      fetch(`${API_URL}?${queryParams}`, {
         method: "GET",
         redirect: "follow"
       })
@@ -287,11 +815,11 @@
       })
       .then(data => renderResult(data))
       .catch(err => {
-        fetchJSONP(regNo);
+        fetchJSONP(regNo, queryParams);
       });
     }
 
-    function fetchJSONP(regNo) {
+    function fetchJSONP(regNo, queryParams) {
       const script = document.createElement('script');
       const callbackName = 'jsonp_callback_' + Math.round(100000 * Math.random());
       
@@ -301,7 +829,8 @@
         renderResult(data);
       };
 
-      script.src = `${API_URL}?reg=${encodeURIComponent(regNo)}&callback=${callbackName}`;
+      const params = queryParams || `reg=${encodeURIComponent(regNo)}&src=${encodeURIComponent(verifySource)}&dev=${encodeURIComponent(getDeviceSummary())}`;
+      script.src = `${API_URL}?${params}&callback=${callbackName}`;
       script.onerror = function() {
         document.getElementById('result').innerHTML = 
           "<p style='color:red; text-align:center;'>Unable to reach server. Please check Google Apps Script permissions.</p>";
@@ -312,93 +841,127 @@
 
     function renderResult(data) {
       const resultDiv = document.getElementById('result');
+      const searchSec = document.getElementById('searchSection');
+
       if (data.found) {
+        if (searchSec) searchSec.style.display = "none";
+
+        const photoSrc = resolveStudentPhoto(data.photoUrl || data.photo, data.regNumber);
+        const cleanRegEncoded = encodeURIComponent((data.regNumber || "").toString().trim());
+        const refCode = data.securityHash || generateRefCode(data.regNumber, data.studentName);
+        const checkedAt = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+
         resultDiv.innerHTML = `
+          <div class="reverify-bar">
+            <span class="reverify-label">Showing verified credentials for <strong>${data.regNumber}</strong></span>
+            <button type="button" class="reverify-btn" onclick="resetToSearch()">🔍 Search &amp; Verify Another Credentials</button>
+          </div>
+
           <div class="card">
-            <span class="badge-valid">${data.status || 'Active'}</span>
-            <h3 style="margin-top:0; color:#003366;">Authentic Document</h3>
-            <div class="data-row"><strong>Certificate No:</strong> <span>${data.regNumber}</span></div>
-            <div class="data-row"><strong>Student Name:</strong> <span>${data.studentName}</span></div>
-            <div class="data-row"><strong>Father's Name:</strong> <span>${data.fatherName || 'N/A'}</span></div>
-            <div class="data-row"><strong>Course:</strong> <span>${data.course}</span></div>
-            <div class="data-row"><strong>Course Duration:</strong> <span>${data.duration || 'N/A'}</span></div>
-            <div class="data-row"><strong>Issue Date:</strong> <span>${formatDate(data.issueDate)}</span></div>
-            <div class="data-row"><strong>Grade:</strong> <span>${data.grade}</span></div>
+            <div class="card-content">
+              <div class="doc-sub-banner">
+                <span>OFFICIAL VERIFICATION RECORD • CREDULOUS INSTITUTE</span>
+                <span>REF: ${refCode}</span>
+              </div>
+
+              <div class="cert-top-bar">
+                <span class="official-seal">✔ VERIFIED BY CREDULOUS INSTITUTE OFFICE</span>
+                <span class="badge-valid">${data.status || 'Active'}</span>
+              </div>
+
+              <div class="student-profile-row">
+                <img
+                  src="${photoSrc}"
+                  alt="Student Photo"
+                  class="student-photo"
+                  data-ext-index="0"
+                  onerror="
+                    const exts = ['.jpg', '.jpeg', '.webp', '.png'];
+                    let idx = parseInt(this.dataset.extIndex || '0', 10) + 1;
+                    if ('${cleanRegEncoded}' && idx < exts.length) {
+                      this.dataset.extIndex = idx;
+                      this.src = 'CertImage/${cleanRegEncoded}' + exts[idx];
+                    } else {
+                      this.onerror = null;
+                      this.src = '${DEFAULT_STUDENT_PHOTO}';
+                    }
+                  "
+                >
+                <div class="student-summary">
+                  <h4>${data.studentName}</h4>
+                  <p><strong>Certificate No:</strong> ${data.regNumber}</p>
+                  <p><strong>Course:</strong> ${data.course}</p>
+                  <p><strong>Verification Ref:</strong> <code>${refCode}</code></p>
+                </div>
+              </div>
+
+              <div class="record-heading">Student &amp; Certificate Record</div>
+              <div class="data-row"><strong>Certificate No:</strong> <span>${data.regNumber}</span></div>
+              <div class="data-row"><strong>Student Name:</strong> <span>${data.studentName}</span></div>
+              <div class="data-row"><strong>Father's Name:</strong> <span>${data.fatherName || 'N/A'}</span></div>
+              <div class="data-row"><strong>Course:</strong> <span>${data.course}</span></div>
+              <div class="data-row"><strong>Course Duration:</strong> <span>${data.duration || 'N/A'}</span></div>
+              <div class="data-row"><strong>Issue Date:</strong> <span>${formatDate(data.issueDate)}</span></div>
+              <div class="data-row"><strong>Grade:</strong> <span class="grade-chip">${data.grade}</span></div>
+
+              <div class="cert-actions">
+                <span>Checked on: <strong>${checkedAt}</strong></span>
+                <div class="action-btns">
+                  <button type="button" class="copy-btn" onclick="copyVerifyLink('${String(data.regNumber).replace(/'/g, "\\'")}', this)">Copy Link</button>
+                  <button type="button" class="print-btn" onclick="window.print()">Print / Save Slip</button>
+                </div>
+              </div>
+
+              <div class="cert-disclaimer">
+                * In case of any discrepancy or record query, please contact Credulous Institute of Computer Science on official email (credulousinstitue@gmail.com) or helpline (+91 63866 00838) with the Certificate No. and Verification Ref.
+              </div>
+            </div>
+
+            <div class="card-watermark" aria-hidden="true">
+              <img src="${DEFAULT_STUDENT_PHOTO}" alt="">
+              <span>Digitally Verified by Credulous Institute</span>
+            </div>
+          </div>
+        `;
+      } else if (data.inactive) {
+        if (searchSec) searchSec.style.display = "none";
+
+        resultDiv.innerHTML = `
+          <div class="reverify-bar">
+            <span class="reverify-label">Record status checked</span>
+            <button type="button" class="reverify-btn" onclick="resetToSearch()">🔍 Search &amp; Verify Another Credentials</button>
+          </div>
+          <div class="card card-invalid" style="text-align:center;">
+            <div class="card-content">
+              <span class="badge-invalid">${(data.status || 'INACTIVE').toUpperCase()}</span>
+              <h3 style="margin:12px 0 6px; color:#dc3545;">Certificate Currently Inactive</h3>
+              <p style="margin:6px 0; color:#444;">
+                <strong>Certificate No:</strong> ${data.regNumber || document.getElementById('regInput').value.trim().toUpperCase()}
+                ${data.studentName ? `<br><strong>Student Name:</strong> ${data.studentName}` : ""}
+              </p>
+              <p style="margin-top:10px; color:#555; font-size:0.9rem;">
+                This certificate record is currently marked as <strong>${data.status || 'Inactive'}</strong>. Please contact Credulous Institute Office (+91 63866 00838 / credulousinstitue@gmail.com) for clarification.
+              </p>
+            </div>
           </div>
         `;
       } else {
+        if (searchSec) searchSec.style.display = "none";
+
         resultDiv.innerHTML = `
-          <div class="card" style="text-align:center;">
-            <span class="badge-invalid">Not Found</span>
-            <p style="margin-top:15px; color:#555;">Certificate record not found or InActive !! Please check Certificate number or Contact to CICS Computer Institute on E-Mail.</p>
+          <div class="reverify-bar">
+            <span class="reverify-label">No matching record found</span>
+            <button type="button" class="reverify-btn" onclick="resetToSearch()">🔍 Search &amp; Verify Another Credentials</button>
+          </div>
+          <div class="card card-invalid" style="text-align:center;">
+            <div class="card-content">
+              <span class="badge-invalid">Not Found</span>
+              <p style="margin-top:15px; color:#555;">Certificate record not found or InActive !! Please check Certificate number or Contact to CICS Computer Institute on E-Mail.</p>
+            </div>
           </div>
         `;
       }
     }
-	function doGet(e) {
-  try {
-    var regNo = e.parameter.reg;
-    var callback = e.parameter.callback;
-    
-    if (!regNo) {
-      return respond({ found: false, error: "No Reg Number" }, callback);
-    }
-
-    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-    var cleanSearchReg = regNo.toString().trim().toUpperCase();
-
-    // ⚡ OPTIMIZATION 1: Fetch ONLY Column A (Fastest range call)
-    var lastRow = sheet.getLastRow();
-    if (lastRow <= 1) {
-      return respond({ found: false }, callback);
-    }
-    
-    var regColumnValues = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
-    var targetRowIndex = -1;
-
-    // Search Column A only
-    for (var i = 0; i < regColumnValues.length; i++) {
-      if (regColumnValues[i][0] && regColumnValues[i][0].toString().trim().toUpperCase() === cleanSearchReg) {
-        targetRowIndex = i + 2; // +2 due to 1-based index and header row
-        break;
-      }
-    }
-
-    // ⚡ OPTIMIZATION 2: Fetch only the matching row instead of the entire sheet
-    if (targetRowIndex !== -1) {
-      var rowData = sheet.getRange(targetRowIndex, 1, 1, 8).getDisplayValues()[0];
-      
-      var result = {
-        found: true,
-        regNumber: rowData[0],
-        studentName: rowData[1],
-        fatherName: rowData[2],
-        course: rowData[3],
-        duration: rowData[4],
-        issueDate: rowData[5],
-        grade: rowData[6],
-        status: rowData[7]
-      };
-      return respond(result, callback);
-    } else {
-      return respond({ found: false }, callback);
-    }
-
-  } catch (err) {
-    return respond({ found: false, error: err.toString() }, callback);
-  }
-}
-
-// Helper function to return JSON or JSONP
-function respond(data, callback) {
-  var output = JSON.stringify(data);
-  if (callback) {
-    return ContentService.createTextOutput(callback + '(' + output + ')')
-      .setMimeType(ContentService.MimeType.JAVASCRIPT);
-  }
-  return ContentService.createTextOutput(output)
-    .setMimeType(ContentService.MimeType.JSON);
-}
   </script>
 </body>
 
