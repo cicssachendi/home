@@ -257,7 +257,7 @@
 
       <!-- STUDENT FEE CHECK & PIN LOGIN PORTAL (UNCHANGED) -->
       <section id="studentSection" class="space-y-4">
-        <div class="bg-white rounded-2xl shadow-xl p-6 border-t-4 border-blue-900 relative overflow-hidden">
+        <div id="studentLoginCard" class="bg-white rounded-2xl shadow-xl p-6 border-t-4 border-blue-900 relative overflow-hidden">
           <div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-blue-50 rounded-full opacity-50 pointer-events-none"></div>
           
           <h2 class="text-xl font-bold text-slate-800 mb-1">Student Portal Login</h2>
@@ -299,7 +299,7 @@
           
           <!-- Student Details & Photo Card -->
           <div class="bg-white rounded-2xl shadow-xl p-6 border border-slate-100">
-            <div class="flex justify-between items-start">
+            <div class="flex justify-between items-start gap-2">
               <div class="flex items-center gap-4">
                 <div class="w-16 h-16 rounded-2xl overflow-hidden bg-slate-100 border-2 border-blue-900 shadow-md shrink-0 flex items-center justify-center">
                   <img id="stPhoto" src="" alt="Student Photo" class="w-full h-full object-cover" onerror="this.src='Institute Logo.webp'">
@@ -310,9 +310,14 @@
                   <p class="text-xs text-slate-500">S/O, D/O: <span id="stFather" class="font-semibold text-slate-700"></span></p>
                 </div>
               </div>
-              <div class="text-right">
-                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Course</span>
-                <p id="stCourse" class="text-sm font-extrabold text-blue-900"></p>
+              <div class="text-right space-y-1.5">
+                <div>
+                  <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Course</span>
+                  <p id="stCourse" class="text-sm font-extrabold text-blue-900"></p>
+                </div>
+                <button onclick="logoutStudent()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all inline-flex items-center gap-1">
+                  <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
               </div>
             </div>
           </div>
@@ -521,6 +526,10 @@
               <input type="number" id="addInitialPay" value="200" class="w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm mt-1 font-bold text-emerald-700">
             </div>
           </div>
+          <div>
+            <label class="text-xs font-bold text-slate-600">Registration Fee Date (Optional)</label>
+            <input type="date" id="addFeeDateInput" class="w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm mt-1 bg-white focus:outline-none focus:ring-2 focus:ring-blue-900 font-semibold">
+          </div>
           <button onclick="submitNewStudent()" class="w-full bg-blue-900 hover:bg-blue-950 text-white py-3.5 rounded-xl font-extrabold text-sm shadow-lg shadow-blue-900/20 transition-all mt-2">
             Save Student Record
           </button>
@@ -662,10 +671,6 @@
   <!-- EDIT MODAL -->
   <div id="editModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-100">
-      <div>
-        <label class="text-xs font-bold text-slate-600">Student 4-Digit PIN (Admin Only)</label>
-        <input type="text" id="editStudentPin" maxlength="4" placeholder="e.g. 1234" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm mt-1 font-bold text-amber-600">
-      </div>
       <div class="flex justify-between items-center border-b border-slate-100 pb-3">
         <h3 class="text-base font-extrabold text-slate-800">Edit Student (<span id="editRegDisplay" class="text-blue-900"></span>)</h3>
         <button onclick="closeEditModal()" class="w-8 h-8 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-500 flex items-center justify-center transition-all"><i class="fa-solid fa-xmark text-base"></i></button>
@@ -707,6 +712,10 @@
           <label class="text-xs font-bold text-slate-600">Total Fees (₹)</label>
           <input type="number" id="editTotalFees" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm mt-1 font-extrabold text-blue-900">
         </div>
+      </div>
+      <div>
+        <label class="text-xs font-bold text-slate-600">Student 4-Digit PIN (Admin Only)</label>
+        <input type="text" id="editStudentPin" maxlength="4" placeholder="e.g. 1234" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm mt-1 font-bold text-amber-600">
       </div>
       <div class="flex gap-2.5 pt-2">
         <button onclick="saveEditedStudent()" class="flex-1 bg-blue-900 hover:bg-blue-950 text-white py-3 rounded-xl font-extrabold text-xs shadow-md transition-all">Save Changes</button>
@@ -1017,6 +1026,17 @@
       document.getElementById("adminPinInput").value = "";
     }
 
+    function logoutStudent() {
+      document.getElementById("studentResult").classList.add("hidden");
+      document.getElementById("studentRegInput").value = "";
+      document.getElementById("studentPinInput").value = "";
+      document.getElementById("fallbackMobileInput").value = "";
+      document.getElementById("mobileFallbackBox").classList.add("hidden");
+      studentWrongAttempts = 0;
+      const loginCard = document.getElementById("studentLoginCard") || document.getElementById("studentRegInput").closest(".bg-white");
+      if (loginCard) loginCard.classList.remove("hidden");
+    }
+
     async function loginAdmin(isRefresh = false) {
       const currentTime = Date.now();
       if (adminLockoutUntil > currentTime) {
@@ -1030,7 +1050,7 @@
 
       toggleLoader(true);
       try {
-        const data = await apiPost({ action: "getAdminData", pin: ADMIN_PIN });
+        const data = await apiPost({ action: "getAdminData", pin: ADMIN_PIN, isRefresh: Boolean(isRefresh) });
 
         if (data.status !== "success") {
           adminWrongAttempts++;
@@ -1300,8 +1320,17 @@
       const name = document.getElementById("addName").value.trim();
       const mobile = document.getElementById("addMobile").value.trim();
       const totalFees = document.getElementById("addTotalFees").value;
+      const selectedDateVal = document.getElementById("addFeeDateInput").value;
 
       if (!name || !mobile || !totalFees) return alert("Please fill Name, Mobile and Total Fees!");
+
+      let formattedFeeDate = "";
+      if (selectedDateVal) {
+        let parts = selectedDateVal.split("-");
+        if (parts.length === 3) {
+          formattedFeeDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+      }
 
       toggleLoader(true);
       try {
@@ -1314,7 +1343,8 @@
           course: document.getElementById("addCourse").value,
           mobile: mobile,
           totalFees: totalFees,
-          initialPay: document.getElementById("addInitialPay").value
+          initialPay: document.getElementById("addInitialPay").value,
+          customDate: formattedFeeDate
         });
 
         if (data.status !== "success") return alert(data.message);
@@ -1326,6 +1356,7 @@
         document.getElementById("addMobile").value = "";
         document.getElementById("addTotalFees").value = "";
         document.getElementById("addInitialPay").value = "0";
+        document.getElementById("addFeeDateInput").value = "";
         await loginAdmin(true);
         showAdminTab("tabCollect");
       } catch (e) {
@@ -1640,7 +1671,7 @@
         alert("Login Successful!");
         document.getElementById("studentPinInput").value = "";
         
-        const loginCard = document.getElementById("studentRegInput").closest(".bg-white");
+        const loginCard = document.getElementById("studentLoginCard") || document.getElementById("studentRegInput").closest(".bg-white");
         if (loginCard) loginCard.classList.add("hidden");
         
         checkStudentStatusDirect(regNo); 
@@ -1727,8 +1758,10 @@
 
         const resDiv = document.getElementById("studentResult");
         if (resDiv) resDiv.classList.remove("hidden");
+        return true;
       } catch (e) {
         alert("Server Connection Error!");
+        return false;
       } finally {
         toggleLoader(false);
       }
@@ -1747,9 +1780,11 @@
         toggleLoader(false);
       }
 
-      const loginCard = document.getElementById("studentRegInput").closest(".bg-white");
-      if (loginCard) loginCard.classList.add("hidden");
-      checkStudentStatusDirect(mob);
+      const verified = await checkStudentStatusDirect(mob);
+      if (verified) {
+        const loginCard = document.getElementById("studentLoginCard") || document.getElementById("studentRegInput").closest(".bg-white");
+        if (loginCard) loginCard.classList.add("hidden");
+      }
     }
 
     function openEditReceiptModal(receiptNo, date, remarks, amount) {
@@ -1879,6 +1914,7 @@
             <div class="flex gap-1.5 shrink-0">
               <button onclick="approveOnlinePayment('${safePaymentId}')" class="bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-2 rounded-xl text-xs font-bold transition-all"><i class="fa-solid fa-check mr-1"></i> Approve</button>
               <button onclick="rejectOnlinePayment('${safePaymentId}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 px-3 py-2 rounded-xl text-xs font-bold transition-all"><i class="fa-solid fa-xmark"></i></button>
+			  <button onclick="editPendingRemarks('${safePaymentId}', '${safeRemarks.replace(/'/g, "\\'")}')" class="bg-amber-50 hover:bg-amber-100 text-amber-700 px-3 py-2 rounded-xl text-xs font-bold transition-all" title="Edit Remarks"><i class="fa-solid fa-pen"></i></button>
             </div>
           </div>`;
       });
@@ -1948,6 +1984,28 @@
         });
       });
     }
+	
+	async function editPendingRemarks(paymentId, currentRemarks) {
+  const updated = prompt("Update Remarks / UPI Ref No:", currentRemarks || "");
+  if (updated === null) return;
+  toggleLoader(true);
+  try {
+    const data = await apiPost({
+      action: "editPendingPayment",
+      pin: ADMIN_PIN,
+      paymentId: paymentId,
+      newRemarks: updated.trim()
+    });
+    if (data.status !== "success") return alert(data.message);
+    alert(data.message);
+    await loginAdmin(true);
+  } catch (e) {
+    alert("Connection Error! Remarks update nahi ho paye.");
+  } finally {
+    toggleLoader(false);
+  }
+}
+	
   </script>
 </body>
 </html>
