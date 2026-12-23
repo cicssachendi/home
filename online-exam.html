@@ -1312,7 +1312,10 @@
         }
         return true;
       } catch (err) {
-        setLoginCloudBadge('error', 'Cloud Sync Failed');
+        const shortErr = String(err && err.message ? err.message : err).slice(0, 42);
+        setLoginCloudBadge('error', `Sync Failed: ${shortErr}`);
+        const cloudBtn = document.getElementById('login-cloud-status');
+        if (cloudBtn) cloudBtn.title = `Cloud Error: ${err && err.message ? err.message : err}`;
         if (!silent && statusEl) {
           statusEl.textContent = `Cloud pull failed (using local backup): ${err.message}`;
           statusEl.className = 'text-[11px] font-semibold text-amber-700';
