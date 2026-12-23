@@ -1,0 +1,3125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CICS Examination Portal | Credulous Institute of Computer Science</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Mammoth.js for .docx parsing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 999px;
+    }
+
+    /* Status Colors for Question Palette (TCS iON Style) */
+    .palette-btn {
+      width: 38px;
+      height: 38px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      border-radius: 0.5rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, box-shadow 0.15s ease;
+    }
+    .palette-btn:hover {
+      transform: translateY(-1px);
+    }
+    .status-not-visited {
+      background: #e2e8f0;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .status-not-answered {
+      background: #ef4444;
+      color: #ffffff;
+      border: 1px solid #dc2626;
+    }
+    .status-answered {
+      background: #16a34a;
+      color: #ffffff;
+      border: 1px solid #15803d;
+    }
+    .status-review {
+      background: #7c3aed;
+      color: #ffffff;
+      border: 1px solid #6d28d9;
+    }
+    .status-current {
+      box-shadow: 0 0 0 3px #1e3a8a;
+    }
+
+    /* Disable text selection during exam */
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+    }
+
+    /* Print Styles */
+    #print-area {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #app-root {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+        width: 100%;
+      }
+      .admit-page {
+        page-break-after: always;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 277mm;
+        box-sizing: border-box;
+      }
+      .admit-page:last-child {
+        page-break-after: auto;
+      }
+      .admit-card {
+        border: 2px solid #1e3a8a;
+        border-radius: 8px;
+        padding: 14px 18px;
+        height: 130mm;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: #ffffff;
+      }
+      .cut-line {
+        border-top: 2px dashed #64748b;
+        position: relative;
+        text-align: center;
+        margin: 4mm 0;
+      }
+      .cut-line span {
+        background: #ffffff;
+        padding: 0 10px;
+        font-size: 11px;
+        color: #475569;
+        position: relative;
+        top: -9px;
+      }
+      .scorecard-print {
+        border: 2px solid #1e3a8a;
+        border-radius: 8px;
+        padding: 20px;
+        background: #ffffff;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Hidden video & canvas elements for camera pulse & anomaly snapshot capture -->
+  <video id="proctor-video" autoplay playsinline muted class="hidden"></video>
+  <canvas id="proctor-canvas" class="hidden"></canvas>
+
+  <!-- Dedicated Print Container (Admit Cards 2 per A4 Portrait OR Scorecards) -->
+  <div id="print-area"></div>
+
+  <!-- Main App Root -->
+  <div id="app-root" class="flex-1 flex flex-col min-h-screen">
+
+    <!-- ==================== VIEW 1: STUDENT LOGIN SCREEN ==================== -->
+    <section id="view-login" class="flex-1 flex flex-col">
+      <!-- Branded Top Header -->
+      <header class="bg-blue-950 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="cics-logo-slot w-11 h-11 rounded-xl bg-white text-blue-950 flex items-center justify-center font-extrabold text-lg shadow overflow-hidden">
+              CICS
+            </div>
+            <div>
+              <h1 class="text-base sm:text-lg font-bold leading-tight">Credulous Institute of Computer Science</h1>
+              <p class="text-xs text-blue-200">www.credulousinstitute.in &bull; Official Online Examination Portal</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <button id="login-cam-status" type="button" onclick="requestPreLoginCameraPermission()" class="flex items-center gap-1.5 bg-amber-900/70 hover:bg-amber-800 border border-amber-500 text-amber-200 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition" title="Click to grant camera permission before student logs in">
+              <span id="login-cam-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="login-cam-text">Checking Camera...</span>
+            </button>
+            <div class="bg-blue-900 border border-blue-700 rounded-lg px-3 py-1.5 text-center">
+              <div class="text-[10px] uppercase tracking-wider text-blue-300 font-semibold">System No.</div>
+              <div id="login-system-badge" class="text-xs font-bold text-amber-300">Auto-Synced on Login</div>
+            </div>
+            <button onclick="openAdminAuthModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition shadow">
+              Admin Panel
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Login Body -->
+      <main class="flex-1 flex items-center justify-center p-4">
+        <div class="w-full max-w-4xl grid md:grid-cols-5 bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+          <!-- Left Info Panel -->
+          <div class="md:col-span-2 bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900 text-white p-7 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-3 mb-5">
+                <div class="cics-logo-slot w-12 h-12 rounded-xl bg-white text-blue-950 flex items-center justify-center font-extrabold text-lg shadow overflow-hidden">
+                  CICS
+                </div>
+                <div>
+                  <div class="text-xs uppercase tracking-wider text-blue-300 font-semibold">Official CBT Portal</div>
+                  <div class="text-sm font-bold leading-tight">CICS Examination System</div>
+                </div>
+              </div>
+              <h2 class="text-xl font-bold leading-snug mb-2">Credulous Institute of Computer Science</h2>
+              <p class="text-xs text-blue-200 leading-relaxed mb-6">
+                Authorized Online Examination Portal &bull; Computer Based Test (CBT)
+              </p>
+              <div class="space-y-3 text-xs text-blue-100">
+                <div class="flex items-start gap-2.5">
+                  <span class="w-2 h-2 mt-1 rounded-full bg-emerald-400 shrink-0"></span>
+                  <span>Enter the <strong>Student ID</strong> and <strong>Password</strong> printed on your Admit Card.</span>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="w-2 h-2 mt-1 rounded-full bg-emerald-400 shrink-0"></span>
+                  <span>Verify your <strong>System Number</strong> and <strong>Exam Name</strong> after login.</span>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="w-2 h-2 mt-1 rounded-full bg-emerald-400 shrink-0"></span>
+                  <span>All exam sessions are monitored via automated proctoring.</span>
+                </div>
+              </div>
+            </div>
+            <div class="pt-5 mt-6 border-t border-blue-800/80 text-[11px] text-blue-300">
+              www.credulousinstitute.in
+            </div>
+          </div>
+
+          <!-- Right Login Form -->
+          <div class="md:col-span-3 p-7 sm:p-9 flex flex-col justify-center">
+            <h3 class="text-xl font-bold text-slate-900 mb-1">Student Login</h3>
+            <p class="text-sm text-slate-500 mb-6">Exam: <span id="login-exam-title" class="font-semibold text-blue-900"></span></p>
+
+            <form id="student-login-form" onsubmit="handleStudentLogin(event)" class="space-y-4">
+              <div>
+                <label for="login-userid" class="block text-sm font-semibold text-slate-700 mb-1.5">User ID / Roll No.</label>
+                <div class="relative flex items-center">
+                  <input
+                    id="login-userid"
+                    type="text"
+                    required
+                    readonly
+                    autocomplete="off"
+                    onfocus="openVirtualKeyboard('login-userid')"
+                    onclick="openVirtualKeyboard('login-userid')"
+                    placeholder="Click to enter via on-screen keyboard"
+                    class="w-full px-4 py-2.5 pr-11 rounded-xl border border-slate-300 bg-slate-50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm uppercase"
+                  />
+                  <button
+                    type="button"
+                    onclick="openVirtualKeyboard('login-userid')"
+                    title="Open On-Screen Keyboard"
+                    class="absolute right-2 p-1.5 rounded-lg text-slate-500 hover:text-blue-900 hover:bg-blue-50 transition"
+                  >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <rect x="2" y="5" width="20" height="14" rx="2" />
+                      <path stroke-linecap="round" d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 15h10" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label for="login-password" class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
+                <div class="relative flex items-center">
+                  <input
+                    id="login-password"
+                    type="password"
+                    required
+                    readonly
+                    onfocus="openVirtualKeyboard('login-password')"
+                    onclick="openVirtualKeyboard('login-password')"
+                    placeholder="Click to enter via on-screen keyboard"
+                    class="w-full px-4 py-2.5 pr-20 rounded-xl border border-slate-300 bg-slate-50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-blue-900 text-sm"
+                  />
+                  <button
+                    type="button"
+                    onclick="togglePasswordVisibility('login-password', this)"
+                    title="Show / Hide Password"
+                    class="absolute right-10 p-1.5 rounded-lg text-slate-500 hover:text-blue-900 hover:bg-blue-50 transition"
+                  >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="openVirtualKeyboard('login-password')"
+                    title="Open On-Screen Keyboard"
+                    class="absolute right-2 p-1.5 rounded-lg text-slate-500 hover:text-blue-900 hover:bg-blue-50 transition"
+                  >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <rect x="2" y="5" width="20" height="14" rx="2" />
+                      <path stroke-linecap="round" d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 15h10" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div id="login-error" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs font-medium px-3.5 py-2.5 rounded-lg"></div>
+              <button
+                type="submit"
+                class="w-full bg-blue-950 hover:bg-blue-900 text-white font-semibold py-3 rounded-xl shadow-md transition text-sm"
+              >
+                Sign In to Exam
+              </button>
+            </form>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 text-[11px] text-slate-400 flex justify-between items-center">
+              <span>Demo: CICS001 / pass123</span>
+              <span>Powered by CICS Exam Engine</span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== VIEW 2: INSTRUCTIONS SCREEN (VCE STYLE) ==================== -->
+    <section id="view-instructions" class="hidden flex-1 flex flex-col">
+      <header class="bg-blue-950 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="text-base sm:text-lg font-bold">Credulous Institute of Computer Science (CICS)</h1>
+            <p class="text-xs text-blue-200" id="inst-exam-title"></p>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <span class="bg-blue-900 border border-blue-700 px-3 py-1 rounded-lg font-semibold" id="inst-sys-badge">SYS-00</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6">
+        <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+          <!-- Synced Student Profile Bar -->
+          <div class="bg-slate-50 border-b border-slate-200 p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-5 gap-3 text-sm">
+            <div>
+              <div class="text-[11px] text-slate-500 uppercase font-semibold">Student Name</div>
+              <div id="inst-student-name" class="font-bold text-slate-900"></div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-500 uppercase font-semibold">Student ID / Roll No.</div>
+              <div id="inst-student-id" class="font-bold text-blue-900"></div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-500 uppercase font-semibold">Course</div>
+              <div id="inst-student-course" class="font-bold text-slate-900"></div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-500 uppercase font-semibold">Duration</div>
+              <div id="inst-student-duration" class="font-bold text-slate-900"></div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-500 uppercase font-semibold">Total Questions</div>
+              <div id="inst-total-questions" class="font-bold text-slate-900"></div>
+            </div>
+          </div>
+
+          <!-- Instructions Content -->
+          <div class="p-5 sm:p-6">
+            <h2 class="text-lg font-bold text-blue-950 mb-3">General Exam Instructions / सामान्य परीक्षा निर्देश</h2>
+            <div id="inst-content" class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 text-sm text-slate-700 leading-relaxed whitespace-pre-line max-h-72 overflow-y-auto"></div>
+
+            <!-- Palette Legend -->
+            <div class="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                <span class="w-5 h-5 rounded status-answered inline-block"></span>
+                <span>Answered</span>
+              </div>
+              <div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                <span class="w-5 h-5 rounded status-not-answered inline-block"></span>
+                <span>Not Answered</span>
+              </div>
+              <div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                <span class="w-5 h-5 rounded status-review inline-block"></span>
+                <span>Marked for Review</span>
+              </div>
+              <div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                <span class="w-5 h-5 rounded status-not-visited inline-block"></span>
+                <span>Not Visited</span>
+              </div>
+            </div>
+
+            <!-- Agreement Checkbox -->
+            <div class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-xl">
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input id="inst-agree-check" type="checkbox" onchange="toggleStartExamBtn()" class="mt-1 w-4 h-4 accent-blue-900 rounded" />
+                <span class="text-xs sm:text-sm text-slate-800 font-medium">
+                  I have read and understood all the instructions carefully. I agree to follow the examination rules and allow fullscreen &amp; periodic camera proctoring for this exam.
+                </span>
+              </label>
+            </div>
+
+            <div class="mt-6 flex justify-end">
+              <button
+                id="btn-start-exam"
+                disabled
+                onclick="startExam()"
+                class="bg-emerald-600 disabled:bg-slate-300 disabled:cursor-not-allowed hover:bg-emerald-700 text-white font-bold px-8 py-3 rounded-xl shadow transition text-sm"
+              >
+                Start Exam &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== VIEW 3: MAIN EXAM SCREEN ==================== -->
+    <section id="view-exam" class="hidden flex-1 flex flex-col no-select bg-slate-100">
+      <!-- Exam Top Bar -->
+      <header class="bg-blue-950 text-white shadow-md sticky top-0 z-20">
+        <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="cics-logo-slot w-9 h-9 rounded-lg bg-white text-blue-950 font-extrabold text-sm flex items-center justify-center overflow-hidden">CICS</div>
+            <div>
+              <div id="exam-header-title" class="text-sm font-bold leading-tight"></div>
+              <div class="text-[11px] text-blue-200">
+                <span id="exam-student-name"></span> &bull; <span id="exam-student-sys" class="font-semibold text-amber-300"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <!-- Camera Status Indicator (Always shown as Active during exam) -->
+            <div id="camera-indicator" class="flex items-center gap-1.5 bg-blue-900 border border-blue-700 px-2.5 py-1 rounded-lg text-[11px] font-medium" title="Battery-saving periodic camera proctoring">
+              <span id="camera-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="camera-status-text">Cam Active</span>
+            </div>
+
+            <!-- Font Zoom Controls -->
+            <div class="flex items-center bg-blue-900 border border-blue-700 rounded-lg overflow-hidden text-xs font-bold">
+              <button onclick="adjustFontSize(-2)" class="px-2.5 py-1 hover:bg-blue-800" title="Decrease Font Size">A-</button>
+              <button onclick="resetFontSize()" class="px-2.5 py-1 border-x border-blue-700 hover:bg-blue-800" title="Reset Font Size">A</button>
+              <button onclick="adjustFontSize(2)" class="px-2.5 py-1 hover:bg-blue-800" title="Increase Font Size">A+</button>
+            </div>
+
+            <!-- Countdown Timer -->
+            <div class="bg-white text-blue-950 px-3 py-1 rounded-lg font-mono font-extrabold text-sm sm:text-base shadow">
+              <span id="exam-timer">00:00</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Exam Main Layout (TCS iON Style: Question Left, Palette Strictly Right) -->
+      <main class="flex-1 flex flex-row overflow-hidden">
+        <!-- Center Question Area -->
+        <div class="flex-1 flex flex-col bg-white m-2 sm:m-3 rounded-2xl shadow border border-slate-200 overflow-hidden min-w-0">
+          <!-- Question Meta Header -->
+          <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <div class="font-bold text-blue-950 text-sm sm:text-base">
+              Question <span id="q-current-num">1</span> of <span id="q-total-num">10</span>
+            </div>
+            <span id="q-type-badge" class="text-[11px] font-semibold bg-blue-100 text-blue-900 px-2.5 py-0.5 rounded-full">MCQ</span>
+          </div>
+
+          <!-- Question Text & Options -->
+          <div class="flex-1 p-5 sm:p-7 overflow-y-auto">
+            <div id="q-text" class="font-semibold text-slate-900 leading-relaxed mb-6" style="font-size: 18px;"></div>
+            <div id="q-options" class="space-y-3" style="font-size: 16px;"></div>
+          </div>
+
+          <!-- Bottom Navigation Bar -->
+          <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="prevQuestion()" class="px-3.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-semibold">
+                &larr; Previous
+              </button>
+              <button onclick="clearResponse()" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold">
+                Clear Response
+              </button>
+              <button onclick="markForReviewAndNext()" class="px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-semibold">
+                Mark for Review &amp; Next
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="saveAndNext()" class="px-5 py-2 rounded-lg bg-blue-950 hover:bg-blue-900 text-white text-xs sm:text-sm font-bold shadow">
+                Save &amp; Next &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Question Palette Sidebar (TCS iON Style) -->
+        <aside class="w-56 sm:w-64 lg:w-80 shrink-0 bg-white m-2 ml-0 sm:m-3 sm:ml-0 rounded-2xl shadow border border-slate-200 flex flex-col">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200">
+            <h3 class="text-sm font-bold text-slate-800">Question Palette</h3>
+          </div>
+
+          <!-- Legend Counts -->
+          <div class="p-3 grid grid-cols-2 gap-2 text-[11px] font-semibold border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span id="count-answered" class="w-6 h-6 rounded status-answered inline-flex items-center justify-center">0</span>
+              <span>Answered</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="count-not-answered" class="w-6 h-6 rounded status-not-answered inline-flex items-center justify-center">0</span>
+              <span>Not Answered</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="count-review" class="w-6 h-6 rounded status-review inline-flex items-center justify-center">0</span>
+              <span>Marked Review</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="count-not-visited" class="w-6 h-6 rounded status-not-visited inline-flex items-center justify-center">0</span>
+              <span>Not Visited</span>
+            </div>
+          </div>
+
+          <!-- Palette Grid -->
+          <div id="question-palette" class="flex-1 p-3.5 overflow-y-auto flex flex-wrap content-start gap-2"></div>
+
+          <!-- Submit Exam Button (Bottom of Right Side Panel - Active when all questions are visited) -->
+          <div class="p-3 bg-slate-50 border-t border-slate-200 rounded-b-2xl">
+            <button
+              id="btn-submit-exam"
+              disabled
+              onclick="openSubmitConfirmModal()"
+              class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed hover:bg-emerald-700 text-white text-sm font-bold shadow transition"
+            >
+              Submit Exam
+            </button>
+          </div>
+        </aside>
+      </main>
+    </section>
+
+    <!-- ==================== VIEW 4: POST-SUBMIT SCREEN (TCS iON HIDDEN SCORE) ==================== -->
+    <section id="view-submitted" class="hidden flex-1 flex flex-col bg-slate-100">
+      <header class="bg-blue-950 text-white shadow">
+        <div class="max-w-5xl mx-auto px-4 py-3">
+          <h1 class="text-base sm:text-lg font-bold">Credulous Institute of Computer Science (CICS)</h1>
+          <p class="text-xs text-blue-200">Examination Submission Confirmation</p>
+        </div>
+      </header>
+      <main class="flex-1 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-xl w-full p-7 sm:p-9 text-center">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h2 class="text-2xl font-bold text-slate-900 mb-2">Thank You!</h2>
+          <p class="text-sm text-slate-600 mb-6">Your exam has been submitted successfully.</p>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-left text-sm space-y-2 mb-6">
+            <div class="flex justify-between"><span class="text-slate-500">Student Name</span><span id="sub-name" class="font-bold"></span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Student ID / Roll No.</span><span id="sub-id" class="font-bold text-blue-900"></span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Course</span><span id="sub-course" class="font-bold"></span></div>
+            <div class="flex justify-between"><span class="text-slate-500">System No.</span><span id="sub-sys" class="font-bold"></span></div>
+            <hr class="border-slate-200 my-1" />
+            <div class="flex justify-between"><span class="text-slate-500">Total Questions</span><span id="sub-total" class="font-bold"></span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Attempted</span><span id="sub-attempted" class="font-bold text-emerald-700"></span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Unattempted</span><span id="sub-unattempted" class="font-bold text-red-600"></span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Submission Time</span><span id="sub-time" class="font-medium text-xs"></span></div>
+          </div>
+
+          <p class="text-xs text-slate-500 mb-5">
+            Note: In accordance with TCS iON examination standards, scores and answer keys are confidential and will be declared by the institute administration.
+          </p>
+
+          <button onclick="returnToLogin()" class="bg-blue-950 hover:bg-blue-900 text-white font-semibold px-6 py-2.5 rounded-xl text-sm shadow">
+            Return to Login Screen
+          </button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== VIEW 5: ADMIN PANEL ==================== -->
+    <section id="view-admin" class="hidden flex-1 flex flex-col bg-slate-100">
+      <header class="bg-slate-900 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-base sm:text-lg font-bold">CICS Admin Control Panel</h1>
+            <p class="text-xs text-slate-300">Credulous Institute of Computer Science &bull; Full Exam &amp; Proctoring Management</p>
+          </div>
+          <button onclick="exitAdminPanel()" class="bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg shadow">
+            Exit Admin Panel
+          </button>
+        </div>
+        <!-- Admin Tabs -->
+        <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 border-t border-slate-800">
+          <button data-tab="tab-questions" onclick="switchAdminTab('tab-questions')" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 border-amber-400 text-white">1. Question Bank &amp; Uploader</button>
+          <button data-tab="tab-settings" onclick="switchAdminTab('tab-settings')" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 border-transparent text-slate-300 hover:text-white">2. Exam Settings &amp; Instructions</button>
+          <button data-tab="tab-students" onclick="switchAdminTab('tab-students')" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 border-transparent text-slate-300 hover:text-white">3. Student ID &amp; Password</button>
+          <button data-tab="tab-admit" onclick="switchAdminTab('tab-admit')" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 border-transparent text-slate-300 hover:text-white">4. Admit Card Generator (2/A4)</button>
+          <button data-tab="tab-results" onclick="switchAdminTab('tab-results')" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 border-transparent text-slate-300 hover:text-white">5. Results &amp; Proctoring Logs</button>
+        </div>
+      </header>
+
+      <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
+        <!-- TAB 1: QUESTION BANK & UPLOADER -->
+        <div id="tab-questions" class="admin-tab-content space-y-5">
+          <div class="grid lg:grid-cols-3 gap-5">
+            <!-- Upload Box -->
+            <div class="bg-white rounded-2xl shadow border border-slate-200 p-5">
+              <h2 class="text-base font-bold text-slate-900 mb-1">Multi-Format Question Uploader</h2>
+              <p class="text-xs text-slate-500 mb-3">Supports <strong>.txt</strong>, <strong>.rtf</strong>, and <strong>.docx</strong> (MS Word) files.</p>
+              <div class="mb-3">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Assign Course for Uploaded Questions</label>
+                <input id="upload-q-course" list="course-list" value="ALL" placeholder="ALL / CCC / ADCA / Tally ERP 9 + GST" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-slate-50" />
+              </div>
+              <input id="q-file-input" type="file" accept=".txt,.rtf,.docx" onchange="handleQuestionFileUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-950 file:text-white hover:file:bg-blue-900 cursor-pointer" />
+              <div id="upload-status" class="mt-3 text-xs hidden p-2.5 rounded-lg"></div>
+              <div class="mt-4 bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600 font-mono leading-relaxed">
+                <div class="font-sans font-bold text-slate-700 mb-1">Supported Format Example:</div>
+                Q: Full form of CPU?<br/>
+                A) Central Process Unit<br/>
+                B) Central Processing Unit<br/>
+                C) Computer Personal Unit<br/>
+                D) None of these<br/>
+                ANS: B
+              </div>
+            </div>
+
+            <!-- Add / Edit Single Question Form -->
+            <div class="lg:col-span-2 bg-white rounded-2xl shadow border border-slate-200 p-5">
+              <h2 class="text-base font-bold text-slate-900 mb-3" id="q-form-heading">Add New Question Manually</h2>
+              <input type="hidden" id="edit-q-index" value="-1" />
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Question Text</label>
+                  <textarea id="new-q-text" rows="2" placeholder="Enter question (English / Hindi)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-blue-900 focus:outline-none"></textarea>
+                </div>
+                <div class="grid sm:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Course / Subject</label>
+                    <input id="new-q-course" list="course-list" value="ALL" placeholder="ALL / CCC / ADCA" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Question Type</label>
+                    <select id="new-q-type" onchange="toggleQuestionTypeFields()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                      <option value="MCQ">Multiple Choice (MCQ)</option>
+                      <option value="TF">True / False</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Correct Answer</label>
+                    <select id="new-q-ans" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm">
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                      <option value="C">C</option>
+                      <option value="D">D</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="mcq-options-inputs" class="grid sm:grid-cols-2 gap-2.5">
+                  <input id="opt-a" type="text" placeholder="Option A" class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                  <input id="opt-b" type="text" placeholder="Option B" class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                  <input id="opt-c" type="text" placeholder="Option C" class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                  <input id="opt-d" type="text" placeholder="Option D" class="px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="saveManualQuestion()" class="bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold px-4 py-2 rounded-lg">Save Question</button>
+                  <button onclick="resetQuestionForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold px-4 py-2 rounded-lg">Cancel</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Question List -->
+          <div class="bg-white rounded-2xl shadow border border-slate-200 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <h3 class="text-base font-bold text-slate-900">Question Bank (<span id="qb-count">0</span>)</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="qb-course-filter" onchange="renderQuestionBank()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+                  <option value="ALL_FILTER">-- Show All Courses --</option>
+                  <option value="ALL">ALL (Common Questions)</option>
+                </select>
+                <input id="qb-search" type="text" oninput="renderQuestionBank()" placeholder="Search questions..." class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                <button onclick="clearQuestionBank()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold px-3 py-1.5 rounded-lg">Clear All</button>
+              </div>
+            </div>
+            <div id="qb-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: EXAM SETTINGS & INSTRUCTIONS -->
+        <div id="tab-settings" class="admin-tab-content hidden">
+          <div class="bg-white rounded-2xl shadow border border-slate-200 p-6 max-w-4xl">
+            <h2 class="text-lg font-bold text-slate-900 mb-4">Exam Settings &amp; VCE Instructions</h2>
+            <div class="grid sm:grid-cols-2 gap-4 text-sm">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Exam Name / Title</label>
+                <input id="set-exam-title" type="text" placeholder="e.g., CCC / ADCA Final Examination" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              </div>
+
+              <!-- Institute Logo Section -->
+              <div class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <div class="text-xs font-bold text-slate-900">Institute Logo</div>
+                    <div class="text-[11px] text-slate-500">Displayed on Login Screen, Exam Header &amp; 2-per-A4 Admit Cards. Auto-loads <code>Institute Logo.jpeg</code> from same folder.</div>
+                  </div>
+                  <div class="cics-logo-slot w-11 h-11 rounded-lg bg-white border border-slate-300 text-blue-950 flex items-center justify-center font-extrabold text-xs overflow-hidden shrink-0">CICS</div>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Logo Image URL (Optional)</label>
+                    <input id="set-logo-url" type="url" placeholder="https://example.com/logo.png" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Or Upload Logo File (JPEG / PNG / WEBP)</label>
+                    <input id="set-logo-file" type="file" accept=".jpeg,.jpg,.png,.webp,image/jpeg,image/png,image/webp" onchange="handleLogoFileUpload(event)" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-950 file:text-white hover:file:bg-blue-900 cursor-pointer" />
+                  </div>
+                </div>
+                <button type="button" onclick="clearInstituteLogo()" class="text-[11px] text-red-600 hover:underline font-semibold">Reset to Default Institute Logo.jpeg / CICS Badge</button>
+              </div>
+
+              <!-- Google Sheets Backup & Sync Section -->
+              <div class="sm:col-span-2 bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 space-y-3">
+                <div>
+                  <div class="text-xs font-bold text-emerald-950">Google Sheets Backup &amp; Auto-Sync</div>
+                  <div class="text-[11px] text-emerald-800">Connected to your Google Apps Script Web App URL. Results auto-sync on exam submit.</div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">Google Apps Script Web App URL</label>
+                  <input id="set-sheet-url" type="url" placeholder="https://script.google.com/macros/s/XXXX/exec" class="w-full px-3 py-2 rounded-lg border border-emerald-300 text-xs bg-white" />
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <label class="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+                    <input id="set-sheet-autosync" type="checkbox" class="w-4 h-4 accent-emerald-700" /> Auto-Sync on Exam Submit
+                  </label>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="pushSetupToCloud()" class="bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">
+                      Push Setup to Cloud
+                    </button>
+                    <button type="button" onclick="pullSetupFromCloud(false)" class="bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-400 text-xs font-bold px-3.5 py-2 rounded-lg shadow">
+                      Pull Latest from Cloud
+                    </button>
+                    <button type="button" onclick="syncAllResultsToSheet()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow">
+                      Backup Results to Sheet
+                    </button>
+                  </div>
+                </div>
+                <div id="sheet-sync-status" class="text-[11px] font-semibold text-slate-600">Last sync: Not synced yet</div>
+              </div>
+
+              <!-- Multi-PC Lab Setup Export / Import (JSON) -->
+              <div class="sm:col-span-2 bg-blue-50/70 border border-blue-200 rounded-xl p-4 space-y-2.5">
+                <div>
+                  <div class="text-xs font-bold text-blue-950">Multi-PC Lab Setup (Export / Import JSON)</div>
+                  <div class="text-[11px] text-blue-800">Export your Questions, Students &amp; Settings as one file and import it on all lab PCs (SYS-01, SYS-02, ...).</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="exportLabSetup()" class="bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold px-4 py-2 rounded-lg shadow">
+                    Export Lab Setup (.json)
+                  </button>
+                  <label class="bg-white hover:bg-blue-100 text-blue-950 border border-blue-300 text-xs font-bold px-4 py-2 rounded-lg shadow cursor-pointer">
+                    Import Lab Setup (.json)
+                    <input type="file" accept=".json" onchange="importLabSetup(event)" class="hidden" />
+                  </label>
+                </div>
+                <div id="lab-setup-status" class="text-[11px] font-semibold text-slate-600 hidden"></div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Questions to Show per Student (Random Limit)</label>
+                <input id="set-q-limit" type="number" min="1" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Default Exam Duration (Minutes)</label>
+                <input id="set-duration" type="number" min="1" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Submit Button Unlock Time (Minutes)</label>
+                <input id="set-submit-unlock" type="number" min="0" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Passing Percentage (%)</label>
+                <input id="set-pass-pct" type="number" min="1" max="100" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Max Tab-Switch Warnings (Auto-Submit)</label>
+                <input id="set-max-warnings" type="number" min="1" max="10" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">New Admin Password (leave blank to keep current)</label>
+                <input id="set-admin-pass" type="password" placeholder="Enter new password to change" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Admin Recovery Email (for 5-Attempt OTP Unlock)</label>
+                <input id="set-admin-email" type="email" placeholder="admin@credulousinstitute.in" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Camera Pulse Interval (Minutes)</label>
+                <input id="set-cam-interval" type="number" min="1" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Camera ON Duration (Seconds per pulse)</label>
+                <input id="set-cam-duration" type="number" min="3" max="60" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              </div>
+              <div class="sm:col-span-2 flex flex-wrap gap-6 pt-2">
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input id="set-shuffle-q" type="checkbox" class="w-4 h-4 accent-blue-900" /> Shuffle Questions
+                </label>
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input id="set-shuffle-opt" type="checkbox" class="w-4 h-4 accent-blue-900" /> Shuffle Options
+                </label>
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input id="set-cam-enabled" type="checkbox" class="w-4 h-4 accent-blue-900" /> Enable Periodic Camera &amp; Anomaly Snapshots
+                </label>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Bilingual Exam Instructions (English + Hindi)</label>
+                <textarea id="set-instructions" rows="7" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></textarea>
+              </div>
+            </div>
+            <div class="mt-5 flex items-center gap-3">
+              <button onclick="saveAdminSettings()" class="bg-blue-950 hover:bg-blue-900 text-white text-sm font-bold px-6 py-2.5 rounded-xl shadow">Save All Settings</button>
+              <span id="settings-saved-msg" class="text-xs text-emerald-700 font-semibold hidden">Settings saved!</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: STUDENT ID & PASSWORD MANAGER -->
+        <div id="tab-students" class="admin-tab-content hidden space-y-5">
+          <div class="bg-white rounded-2xl shadow border border-slate-200 p-5">
+            <h2 class="text-base font-bold text-slate-900 mb-3" id="stu-form-heading">Add New Student</h2>
+            <input type="hidden" id="edit-stu-index" value="-1" />
+            <div class="grid sm:grid-cols-3 lg:grid-cols-6 gap-3 text-sm">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">User ID / Roll No.</label>
+                <div class="flex gap-1">
+                  <input id="stu-id" type="text" placeholder="STUD2001" class="w-full px-3 py-2 rounded-lg border border-slate-300 uppercase" />
+                  <button type="button" onclick="autoGenerateStudentIdAndPassword()" class="px-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-xs font-bold" title="Auto-generate ID (STUD2001...)">↻</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                <div class="flex gap-1">
+                  <input id="stu-pass" type="text" placeholder="RAH1002" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+                  <button type="button" onclick="generatePatternPassword()" class="px-2 bg-slate-200 hover:bg-slate-300 rounded-lg text-xs font-bold" title="Auto-generate Password (Name 3 letters + reversed ID digits)">↻</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+                <input id="stu-name" type="text" placeholder="Student Name" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Course</label>
+                <input id="stu-course" list="course-list" placeholder="CCC" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+                <datalist id="course-list">
+                  <option value="CCC"></option>
+                  <option value="O Level"></option>
+                  <option value="ADCA"></option>
+                  <option value="DCA"></option>
+                  <option value="Tally ERP 9 + GST"></option>
+                  <option value="MS Office"></option>
+                  <option value="Advance Excel"></option>
+                </datalist>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Duration (Min)</label>
+                <input id="stu-duration" type="number" value="60" min="1" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">System No.</label>
+                <input id="stu-sys" type="text" placeholder="SYS-03" class="w-full px-3 py-2 rounded-lg border border-slate-300 uppercase" />
+              </div>
+            </div>
+            <div class="mt-3 flex gap-2">
+              <button onclick="saveStudent()" class="bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold px-5 py-2 rounded-lg">Save Student</button>
+              <button onclick="resetStudentForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold px-4 py-2 rounded-lg">Cancel</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow border border-slate-200 p-5 overflow-x-auto">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <h3 class="text-base font-bold text-slate-900">Registered Students (<span id="stu-count">0</span>)</h3>
+              <div class="flex gap-2">
+                <button type="button" onclick="setAllStudentsStatus('Active')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold">Enable All</button>
+                <button type="button" onclick="setAllStudentsStatus('Disabled')" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold">Disable All</button>
+              </div>
+            </div>
+            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="p-2.5">User ID</th>
+                  <th class="p-2.5">Password</th>
+                  <th class="p-2.5">Full Name</th>
+                  <th class="p-2.5">Course</th>
+                  <th class="p-2.5">Duration</th>
+                  <th class="p-2.5">System No.</th>
+                  <th class="p-2.5">Exam Status</th>
+                  <th class="p-2.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="stu-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 4: ADMIT CARD GENERATOR (2 PER A4 PORTRAIT) -->
+        <div id="tab-admit" class="admin-tab-content hidden space-y-4">
+          <div class="bg-white rounded-2xl shadow border border-slate-200 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Admit Card Generator (2 per A4 Portrait)</h2>
+                <p class="text-xs text-slate-500">Paper-saving layout: prints exactly 2 admit cards per A4 sheet (top &amp; bottom) with a dashed cut line.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="toggleSelectAllAdmit(true)" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-xs font-semibold rounded-lg">Select All</button>
+                <button onclick="toggleSelectAllAdmit(false)" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-xs font-semibold rounded-lg">Deselect All</button>
+                <button onclick="printSelectedAdmitCards()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-lg shadow">
+                  Print Admit Cards (2 per A4)
+                </button>
+              </div>
+            </div>
+            <div id="admit-student-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+        </div>
+
+        <!-- TAB 5: RESULTS & PROCTORING LOGS -->
+        <div id="tab-results" class="admin-tab-content hidden space-y-4">
+          <div class="bg-white rounded-2xl shadow border border-slate-200 p-5 overflow-x-auto">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <h2 class="text-base font-bold text-slate-900">Submitted Exams &amp; Proctoring Logs (<span id="res-count">0</span>)</h2>
+              <div class="flex gap-2">
+                <button onclick="exportResultsCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">Export CSV</button>
+                <button onclick="clearAllResults()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold px-3.5 py-2 rounded-lg">Clear Results</button>
+              </div>
+            </div>
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="p-2.5">Student Name</th>
+                  <th class="p-2.5">User ID</th>
+                  <th class="p-2.5">Course</th>
+                  <th class="p-2.5">Sys No.</th>
+                  <th class="p-2.5">Score</th>
+                  <th class="p-2.5">%</th>
+                  <th class="p-2.5">Status</th>
+                  <th class="p-2.5">Warnings</th>
+                  <th class="p-2.5">Submitted At</th>
+                  <th class="p-2.5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="res-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Admin Password Modal -->
+  <div id="modal-admin-auth" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
+      <h3 class="text-lg font-bold text-slate-900 mb-1">Admin Authentication</h3>
+      <p class="text-xs text-slate-500 mb-4">Enter admin password to unlock the control panel. (Max 5 wrong attempts)</p>
+      <div id="admin-pass-section">
+        <div class="relative flex items-center mb-3">
+          <input id="admin-auth-pass" type="password" placeholder="Admin Password" onkeydown="if(event.key==='Enter') verifyAdminPassword()" class="w-full px-3.5 py-2.5 pr-11 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-900" />
+          <button type="button" onclick="togglePasswordVisibility('admin-auth-pass', this)" title="Show / Hide Password" class="absolute right-2.5 p-1 rounded-lg text-slate-500 hover:text-blue-900 hover:bg-slate-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="admin-lock-otp-section" class="hidden bg-red-50 border border-red-200 rounded-xl p-3.5 mb-3 space-y-2.5">
+        <div class="text-xs font-bold text-red-700">Account Locked after 5 wrong attempts!</div>
+        <p class="text-[11px] text-slate-700">Send a 6-digit OTP to Admin Email (<span id="admin-otp-email-preview" class="font-semibold"></span>) to unlock.</p>
+        <button type="button" onclick="sendAdminUnlockOtp()" class="w-full py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">
+          Send OTP to Admin Email
+        </button>
+        <div class="flex gap-2">
+          <input id="admin-otp-input" type="text" maxlength="6" placeholder="Enter 6-digit OTP" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono tracking-widest" />
+          <button type="button" onclick="verifyAdminUnlockOtp()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+            Verify &amp; Unlock
+          </button>
+        </div>
+      </div>
+      <div id="admin-auth-error" class="hidden text-xs text-red-600 font-semibold mb-3">Incorrect password.</div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-admin-auth')" class="px-4 py-2 rounded-lg bg-slate-200 text-slate-700 text-xs font-semibold">Cancel</button>
+        <button id="btn-unlock-admin" onclick="verifyAdminPassword()" class="px-4 py-2 rounded-lg bg-blue-950 text-white text-xs font-bold">Unlock Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Warning / Anomaly Modal -->
+  <div id="modal-warning" class="hidden fixed inset-0 bg-red-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 text-center border-2 border-red-500">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-extrabold text-2xl">!</div>
+      <h3 class="text-lg font-bold text-red-700 mb-2">Exam Security Warning!</h3>
+      <p id="warning-modal-msg" class="text-sm text-slate-700 mb-4"></p>
+      <button onclick="acknowledgeWarning()" class="bg-blue-950 hover:bg-blue-900 text-white font-bold px-6 py-2.5 rounded-xl text-sm">
+        Resume Exam (Fullscreen)
+      </button>
+    </div>
+  </div>
+
+  <!-- Submit Confirmation Modal -->
+  <div id="modal-submit-confirm" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
+      <h3 class="text-lg font-bold text-slate-900 mb-2">Confirm Final Submission</h3>
+      <p class="text-sm text-slate-600 mb-4">Are you sure you want to submit your exam? You cannot change your answers after submission.</p>
+      <div id="submit-summary-box" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1 mb-5"></div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-submit-confirm')" class="px-4 py-2 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold">Go Back</button>
+        <button onclick="submitExam(false)" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Yes, Submit Exam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result Details Modal (Admin) -->
+  <div id="modal-result-detail" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-blue-950 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm sm:text-base">Detailed Scorecard &amp; Proctoring Log</h3>
+        <div class="flex items-center gap-2">
+          <button onclick="printCurrentScorecard()" class="bg-emerald-600 hover:bg-emerald-700 px-3 py-1 rounded-lg text-xs font-bold">Print Scorecard</button>
+          <button onclick="closeModal('modal-result-detail')" class="bg-slate-700 hover:bg-slate-600 px-3 py-1 rounded-lg text-xs font-bold">Close</button>
+        </div>
+      </div>
+      <div id="result-detail-body" class="p-5 overflow-y-auto space-y-5 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- TCS iON-Style Limited On-Screen Virtual Keyboard -->
+  <div id="virtual-keyboard-panel" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[95vw] max-w-xl bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700 p-3.5">
+    <div id="vk-drag-handle" class="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-700 cursor-move select-none" title="Drag to move keyboard">
+      <div class="text-xs font-semibold text-blue-300">
+        ⋮⋮ On-Screen Keyboard &bull; Typing into: <span id="vk-target-label" class="text-white font-bold">User ID</span>
+      </div>
+      <button type="button" onclick="closeVirtualKeyboard()" class="text-xs bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded-lg font-bold cursor-pointer">
+        OK / Close
+      </button>
+    </div>
+    <div id="vk-keys-container" class="space-y-1.5 select-none"></div>
+  </div>
+
+  <script>
+    // ==================== STORAGE KEYS & DEFAULTS ====================
+    const KEYS = {
+      QUESTIONS: 'cics_exam_questions_v1',
+      SETTINGS: 'cics_exam_settings_v1',
+      STUDENTS: 'cics_exam_students_v1',
+      RESULTS: 'cics_exam_results_v1'
+    };
+
+    // SHA-256 hash of default password ('admin123')
+    const DEFAULT_ADMIN_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
+
+    const DEFAULT_SETTINGS = {
+      examTitle: 'CCC / ADCA Final Examination',
+      logoData: '',
+      adminEmail: '',
+      sheetWebAppUrl: 'https://script.google.com/macros/s/AKfycby_fbPIrwFKlxddMeh-x1ShCvMZe9bYXVTA37jMuZ5BmMEd8dmPUT441cqdqS3KtZ2peg/exec',
+      autoSyncToSheet: true,
+      lastSheetSync: '',
+      questionLimit: 100,
+      defaultDuration: 60,
+      submitUnlockMinutes: 25,
+      passPercentage: 50,
+      maxWarnings: 3,
+      adminPasswordHash: DEFAULT_ADMIN_HASH,
+      shuffleQuestions: true,
+      shuffleOptions: false,
+      cameraEnabled: true,
+      cameraIntervalMinutes: 2,
+      cameraDurationSeconds: 10,
+      instructions: `1. Total duration and question count are shown above. Read each question carefully.
+2. There is no negative marking unless announced by the examiner.
+3. Do NOT switch tabs, minimize the browser, or exit fullscreen mode. Doing so triggers a warning and automatic camera snapshot.
+4. After 3 security warnings, the exam will be auto-submitted.
+5. The "Submit Exam" button will unlock automatically once all questions have been visited.
+6. Use the A- / A / A+ buttons on the top bar to adjust question text size.
+
+सामान्य निर्देश:
+1. प्रत्येक प्रश्न को ध्यानपूर्वक पढ़ें।
+2. परीक्षा के दौरान टैब न बदलें, विंडो मिनिमाइज़ न करें और फुलस्क्रीन मोड से बाहर न निकलें।
+3. किसी भी संदिग्ध गतिविधि पर चेतावनी दर्ज होगी और कैमरा द्वारा स्नैपशॉट सुरक्षित किया जाएगा।
+4. परीक्षा सबमिट करने के बाद परिणाम केवल संस्थान द्वारा घोषित किया जाएगा।`
+    };
+
+    const SAMPLE_QUESTIONS = [
+      {
+        course: 'ALL',
+        text: 'What is the full form of CPU?',
+        type: 'MCQ',
+        options: { A: 'Central Process Unit', B: 'Central Processing Unit', C: 'Computer Personal Unit', D: 'Central Program Unit' },
+        correct: 'B'
+      },
+      {
+        course: 'ALL',
+        text: 'Which of the following is a volatile memory?',
+        type: 'MCQ',
+        options: { A: 'ROM', B: 'Hard Disk', C: 'RAM', D: 'Pen Drive' },
+        correct: 'C'
+      },
+      {
+        course: 'CCC',
+        text: 'LibreOffice Calc is an example of Spreadsheet software.',
+        type: 'TF',
+        options: { A: 'True', B: 'False' },
+        correct: 'A'
+      },
+      {
+        course: 'ALL',
+        text: 'What is the shortcut key to copy selected text?',
+        type: 'MCQ',
+        options: { A: 'Ctrl + V', B: 'Ctrl + X', C: 'Ctrl + C', D: 'Ctrl + Z' },
+        correct: 'C'
+      },
+      {
+        course: 'ADCA',
+        text: 'HTTPS stands for Hyper Text Transfer Protocol Secure.',
+        type: 'TF',
+        options: { A: 'True', B: 'False' },
+        correct: 'A'
+      }
+    ];
+
+    const SAMPLE_STUDENTS = [
+      { id: 'CICS001', password: 'pass123', name: 'Rahul Verma', course: 'CCC', duration: 60, systemNo: 'SYS-01', status: 'Active' },
+      { id: 'CICS002', password: 'pass123', name: 'Priya Sharma', course: 'ADCA', duration: 60, systemNo: 'SYS-02', status: 'Active' }
+    ];
+
+    const BASE_COURSES = ['CCC', 'O Level', 'ADCA', 'DCA', 'Tally ERP 9 + GST', 'MS Office', 'Advance Excel'];
+
+    // ==================== STATE ====================
+    let questions = [];
+    let settings = { ...DEFAULT_SETTINGS };
+    let students = [];
+    let results = [];
+
+    let currentStudent = null;
+    let examQuestions = [];
+    let currentQIndex = 0;
+    let responses = {};
+    let statuses = {};
+    let timerInterval = null;
+    let remainingSeconds = 0;
+    let elapsedSeconds = 0;
+    let examActive = false;
+    let warningCount = 0;
+    let anomalySnapshots = [];
+    let fontSizePx = 18;
+    let camPulseTimeout = null;
+    let camStream = null;
+    let isRequestingCamera = false;
+    let cameraPermissionDenied = false;
+    let activeResultForPrint = null;
+    let vkTargetInputId = null;
+    let vkCapsLock = true;
+    let cloudSessionSaveInterval = null;
+    let pendingResumeSession = null;
+
+    // Admin Idle Auto-Logout & 5-Attempt OTP Lock State
+    let adminIdleTimer = null;
+    const ADMIN_IDLE_LIMIT_MS = 15 * 60 * 1000;
+    const ADMIN_LOCK_KEY = 'cics_admin_lock_state_v1';
+    const MAX_ADMIN_ATTEMPTS = 5;
+    let adminSentOtp = '';
+    let adminOtpExpiry = 0;
+
+    // ==================== SECURITY: SHA-256 & PASSWORD TOGGLE ====================
+    async function hashPassword(str) {
+      const msgBuffer = new TextEncoder().encode(str);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function togglePasswordVisibility(inputId, btnEl) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      if (btnEl) btnEl.classList.toggle('text-blue-900', inp.type === 'text');
+    }
+
+    function getAdminLockState() {
+      try {
+        const raw = localStorage.getItem(ADMIN_LOCK_KEY);
+        return raw ? JSON.parse(raw) : { failedAttempts: 0, locked: false };
+      } catch (e) {
+        return { failedAttempts: 0, locked: false };
+      }
+    }
+
+    function saveAdminLockState(state) {
+      try {
+        localStorage.setItem(ADMIN_LOCK_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function syncAdminAuthModalUI() {
+      const lockState = getAdminLockState();
+      const passSec = document.getElementById('admin-pass-section');
+      const otpSec = document.getElementById('admin-lock-otp-section');
+      const unlockBtn = document.getElementById('btn-unlock-admin');
+      const emailPrev = document.getElementById('admin-otp-email-preview');
+      if (emailPrev) emailPrev.textContent = settings.adminEmail || 'Not configured in Settings';
+
+      if (lockState.locked) {
+        if (passSec) passSec.classList.add('hidden');
+        if (unlockBtn) unlockBtn.disabled = true;
+        if (otpSec) otpSec.classList.remove('hidden');
+      } else {
+        if (passSec) passSec.classList.remove('hidden');
+        if (unlockBtn) unlockBtn.disabled = false;
+        if (otpSec) otpSec.classList.add('hidden');
+      }
+    }
+
+    // ==================== INIT & STORAGE ====================
+    function loadAllData() {
+      try {
+        const q = localStorage.getItem(KEYS.QUESTIONS);
+        questions = q ? JSON.parse(q) : [...SAMPLE_QUESTIONS];
+        if (!q) localStorage.setItem(KEYS.QUESTIONS, JSON.stringify(questions));
+
+        const s = localStorage.getItem(KEYS.SETTINGS);
+        settings = s ? { ...DEFAULT_SETTINGS, ...JSON.parse(s) } : { ...DEFAULT_SETTINGS };
+        if (!settings.sheetWebAppUrl) settings.sheetWebAppUrl = DEFAULT_SETTINGS.sheetWebAppUrl;
+        if (typeof settings.autoSyncToSheet !== 'boolean') settings.autoSyncToSheet = true;
+        if (!settings.adminPasswordHash) settings.adminPasswordHash = DEFAULT_ADMIN_HASH;
+        if (!s) localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+
+        const st = localStorage.getItem(KEYS.STUDENTS);
+        students = st ? JSON.parse(st) : [...SAMPLE_STUDENTS];
+        if (!st) localStorage.setItem(KEYS.STUDENTS, JSON.stringify(students));
+
+        const r = localStorage.getItem(KEYS.RESULTS);
+        results = r ? JSON.parse(r) : [];
+      } catch (e) {
+        console.error('Storage load error:', e);
+      }
+      document.getElementById('login-exam-title').textContent = settings.examTitle;
+      applyInstituteLogo();
+      syncCourseDropdowns();
+    }
+
+    // ==================== CLOUD SYNC (GOOGLE SHEETS FULL DB) ====================
+    async function pullSetupFromCloud(silent = true) {
+      const url = (settings.sheetWebAppUrl || '').trim();
+      const statusEl = document.getElementById('sheet-sync-status');
+      if (!url) return false;
+      if (!silent && statusEl) {
+        statusEl.textContent = 'Pulling latest setup from Google Sheet...';
+        statusEl.className = 'text-[11px] font-semibold text-blue-700';
+      }
+      try {
+        const res = await fetch(`${url}?action=pull_all&t=${Date.now()}`);
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error('Invalid cloud response');
+
+        if (data.settings && Object.keys(data.settings).length > 0) {
+          settings = {
+            ...settings,
+            ...data.settings,
+            sheetWebAppUrl: url,
+            logoData: data.settings.logoData || settings.logoData
+          };
+          saveData(KEYS.SETTINGS, settings);
+        }
+        if (Array.isArray(data.questions) && data.questions.length > 0) {
+          questions = data.questions;
+          saveData(KEYS.QUESTIONS, questions);
+        }
+        if (Array.isArray(data.students) && data.students.length > 0) {
+          students = data.students;
+          saveData(KEYS.STUDENTS, students);
+        }
+
+        document.getElementById('login-exam-title').textContent = settings.examTitle;
+        applyInstituteLogo();
+        syncCourseDropdowns();
+        const adminView = document.getElementById('view-admin');
+        if (adminView && !adminView.classList.contains('hidden')) {
+          renderAdminAll();
+        }
+        if (!silent && statusEl) {
+          statusEl.textContent = `Pulled from Cloud: ${questions.length} Qs, ${students.length} Students (${new Date().toLocaleTimeString()})`;
+          statusEl.className = 'text-[11px] font-semibold text-emerald-700';
+        }
+        return true;
+      } catch (err) {
+        if (!silent && statusEl) {
+          statusEl.textContent = `Cloud pull failed (using local backup): ${err.message}`;
+          statusEl.className = 'text-[11px] font-semibold text-amber-700';
+        }
+        return false;
+      }
+    }
+
+    async function pushSetupToCloud() {
+      const urlInput = document.getElementById('set-sheet-url');
+      if (urlInput && urlInput.value.trim()) {
+        settings.sheetWebAppUrl = urlInput.value.trim();
+        saveData(KEYS.SETTINGS, settings);
+      }
+      const statusEl = document.getElementById('sheet-sync-status');
+      if (statusEl) {
+        statusEl.textContent = 'Pushing Settings, Questions & Students to Cloud...';
+        statusEl.className = 'text-[11px] font-semibold text-blue-700';
+      }
+      const ok = await sendPayloadToSheet({
+        action: 'push_setup',
+        settings,
+        questions,
+        students
+      }, false);
+      if (ok && statusEl) {
+        statusEl.textContent = `Cloud Setup Updated: ${questions.length} Qs, ${students.length} Students (${new Date().toLocaleTimeString()})`;
+        statusEl.className = 'text-[11px] font-semibold text-emerald-700';
+      }
+    }
+
+    async function fetchCloudSession(studentId) {
+      const url = (settings.sheetWebAppUrl || '').trim();
+      if (!url) return null;
+      try {
+        const res = await fetch(`${url}?action=get_session&studentId=${encodeURIComponent(studentId)}&t=${Date.now()}`);
+        const data = await res.json();
+        return (data && data.ok && data.session) ? data.session : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveLiveSessionToCloud() {
+      if (!examActive || !currentStudent || !settings.sheetWebAppUrl) return;
+      const sessionObj = {
+        examQuestions,
+        currentQIndex,
+        responses,
+        statuses,
+        remainingSeconds,
+        elapsedSeconds,
+        warningCount
+      };
+      sendPayloadToSheet({
+        action: 'save_session',
+        studentId: currentStudent.id,
+        session: sessionObj
+      }, true);
+    }
+
+    function clearLiveSessionFromCloud(studentId) {
+      if (!studentId || !settings.sheetWebAppUrl) return;
+      sendPayloadToSheet({
+        action: 'clear_session',
+        studentId
+      }, true);
+    }
+
+    function applyInstituteLogo() {
+      const logoSrc = settings.logoData || 'Institute Logo.jpeg';
+      document.querySelectorAll('.cics-logo-slot').forEach(slot => {
+        slot.innerHTML = `<img src="${logoSrc}" alt="CICS Logo" class="w-full h-full object-contain bg-white" onerror="this.onerror=null; this.parentElement.textContent='CICS';" />`;
+      });
+    }
+
+    function handleLogoFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        settings.logoData = evt.target.result;
+        document.getElementById('set-logo-url').value = '';
+        saveData(KEYS.SETTINGS, settings);
+        applyInstituteLogo();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearInstituteLogo() {
+      settings.logoData = '';
+      const urlInput = document.getElementById('set-logo-url');
+      if (urlInput) urlInput.value = '';
+      const fileInput = document.getElementById('set-logo-file');
+      if (fileInput) fileInput.value = '';
+      saveData(KEYS.SETTINGS, settings);
+      applyInstituteLogo();
+    }
+
+    function saveData(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        console.error('Storage quota full:', e);
+      }
+    }
+
+    // ==================== VIEW SWITCHING ====================
+    function showView(viewId) {
+      ['view-login', 'view-instructions', 'view-exam', 'view-submitted', 'view-admin'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== viewId);
+      });
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // ==================== STUDENT LOGIN & INSTRUCTIONS ====================
+    async function handleStudentLogin(e) {
+      e.preventDefault();
+      const uid = document.getElementById('login-userid').value.trim().toUpperCase();
+      const pwd = document.getElementById('login-password').value.trim();
+      const errBox = document.getElementById('login-error');
+
+      const found = students.find(s => s.id.toUpperCase() === uid && s.password === pwd);
+      if (!found) {
+        errBox.textContent = 'Invalid User ID or Password. Please check your Admit Card.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      if (String(found.status || 'Active').toLowerCase() !== 'active') {
+        errBox.textContent = 'Exam Not Active / Already Completed. Please contact Admin.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      if (questions.length === 0) {
+        errBox.textContent = 'No questions are currently loaded. Contact the Admin.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      currentStudent = found;
+      document.getElementById('login-system-badge').textContent = found.systemNo;
+
+      // Check if student has an interrupted session saved in Cloud (for PC crash resume)
+      pendingResumeSession = null;
+      const cloudSess = await fetchCloudSession(found.id);
+      if (cloudSess && Array.isArray(cloudSess.examQuestions) && cloudSess.examQuestions.length > 0 && cloudSess.remainingSeconds > 0) {
+        pendingResumeSession = cloudSess;
+      }
+
+      const startBtn = document.getElementById('btn-start-exam');
+      if (startBtn) {
+        startBtn.innerHTML = pendingResumeSession ? 'Resume Previous Exam &rarr;' : 'Start Exam &rarr;';
+      }
+
+      const coursePool = getQuestionsForCourse(found.course);
+      const qCountFinal = pendingResumeSession
+        ? pendingResumeSession.examQuestions.length
+        : Math.min(Number(settings.questionLimit) || coursePool.length, coursePool.length);
+
+      const dynamicExamTitle = `${found.course} Online Final Examination`;
+      document.getElementById('inst-exam-title').textContent = dynamicExamTitle;
+      document.getElementById('inst-sys-badge').textContent = found.systemNo;
+      document.getElementById('inst-student-name').textContent = found.name;
+      document.getElementById('inst-student-id').textContent = found.id;
+      document.getElementById('inst-student-course').textContent = found.course;
+      document.getElementById('inst-student-duration').textContent = `${found.duration || settings.defaultDuration} Minutes`;
+      document.getElementById('inst-total-questions').textContent = qCountFinal;
+      document.getElementById('inst-content').textContent = settings.instructions;
+      document.getElementById('inst-agree-check').checked = false;
+      document.getElementById('btn-start-exam').disabled = true;
+
+      showView('view-instructions');
+    }
+
+    function toggleStartExamBtn() {
+      document.getElementById('btn-start-exam').disabled = !document.getElementById('inst-agree-check').checked;
+    }
+
+    // ==================== PRE-LOGIN CAMERA PERMISSION ====================
+    async function requestPreLoginCameraPermission() {
+      const btn = document.getElementById('login-cam-status');
+      const dot = document.getElementById('login-cam-dot');
+      const txt = document.getElementById('login-cam-text');
+      if (camStream && camStream.active) {
+        if (btn) btn.className = 'flex items-center gap-1.5 bg-emerald-900/70 border border-emerald-500 text-emerald-200 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold cursor-default';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        if (txt) txt.textContent = 'Camera Ready';
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (btn) btn.className = 'flex items-center gap-1.5 bg-red-900/70 border border-red-500 text-red-200 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-400';
+        if (txt) txt.textContent = 'Camera Unavailable';
+        return;
+      }
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 }, audio: false });
+        const video = document.getElementById('proctor-video');
+        if (video) {
+          video.srcObject = camStream;
+          await video.play().catch(() => {});
+        }
+        cameraPermissionDenied = false;
+        if (btn) btn.className = 'flex items-center gap-1.5 bg-emerald-900/70 border border-emerald-500 text-emerald-200 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold cursor-default';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        if (txt) txt.textContent = 'Camera Ready';
+      } catch (e) {
+        if (btn) btn.className = 'flex items-center gap-1.5 bg-amber-900/80 hover:bg-amber-800 border border-amber-400 text-amber-200 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition cursor-pointer';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        if (txt) txt.textContent = 'Grant Camera Permission';
+      }
+    }
+
+    // ==================== ON-SCREEN VIRTUAL KEYBOARD (TCS iON STYLE) ====================
+    function openVirtualKeyboard(inputId) {
+      vkTargetInputId = inputId;
+      vkCapsLock = true;
+      document.getElementById('vk-target-label').textContent = inputId === 'login-userid' ? 'User ID / Roll No.' : 'Password';
+      renderVirtualKeys();
+      document.getElementById('virtual-keyboard-panel').classList.remove('hidden');
+      initVirtualKeyboardDrag();
+    }
+
+    let vkDragInitialized = false;
+    function initVirtualKeyboardDrag() {
+      if (vkDragInitialized) return;
+      vkDragInitialized = true;
+      const panel = document.getElementById('virtual-keyboard-panel');
+      const handle = document.getElementById('vk-drag-handle');
+      let isDragging = false, startX = 0, startY = 0, initialLeft = 0, initialTop = 0;
+
+      function startDrag(clientX, clientY) {
+        const rect = panel.getBoundingClientRect();
+        panel.style.left = rect.left + 'px';
+        panel.style.top = rect.top + 'px';
+        panel.style.bottom = 'auto';
+        panel.style.transform = 'none';
+        isDragging = true;
+        startX = clientX;
+        startY = clientY;
+        initialLeft = rect.left;
+        initialTop = rect.top;
+      }
+
+      function onMove(clientX, clientY) {
+        if (!isDragging) return;
+        const maxLeft = Math.max(0, window.innerWidth - panel.offsetWidth);
+        const maxTop = Math.max(0, window.innerHeight - panel.offsetHeight);
+        const newLeft = Math.min(maxLeft, Math.max(0, initialLeft + (clientX - startX)));
+        const newTop = Math.min(maxTop, Math.max(0, initialTop + (clientY - startY)));
+        panel.style.left = newLeft + 'px';
+        panel.style.top = newTop + 'px';
+      }
+
+      function endDrag() { isDragging = false; }
+
+      handle.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        startDrag(e.clientX, e.clientY);
+        e.preventDefault();
+      });
+      document.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      document.addEventListener('mouseup', endDrag);
+
+      handle.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button') || !e.touches[0]) return;
+        startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      document.addEventListener('touchmove', (e) => {
+        if (isDragging && e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      document.addEventListener('touchend', endDrag);
+    }
+
+    function closeVirtualKeyboard() {
+      document.getElementById('virtual-keyboard-panel').classList.add('hidden');
+      vkTargetInputId = null;
+    }
+
+    function renderVirtualKeys() {
+      const container = document.getElementById('vk-keys-container');
+      const rows = [
+        ['1','2','3','4','5','6','7','8','9','0'],
+        ['q','w','e','r','t','y','u','i','o','p'],
+        ['a','s','d','f','g','h','j','k','l'],
+        ['z','x','c','v','b','n','m']
+      ];
+      container.innerHTML = '';
+      rows.forEach((row) => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'flex justify-center gap-1.5';
+        row.forEach((ch) => {
+          const isLetter = /^[a-z]$/.test(ch);
+          const display = isLetter && vkCapsLock ? ch.toUpperCase() : ch;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = display;
+          btn.className = 'flex-1 min-w-[30px] max-w-[46px] h-9 rounded-lg bg-slate-700 hover:bg-blue-700 active:bg-blue-600 text-white text-sm font-bold shadow transition';
+          btn.onclick = () => vkInsertChar(display);
+          rowDiv.appendChild(btn);
+        });
+        container.appendChild(rowDiv);
+      });
+
+      const actionRow = document.createElement('div');
+      actionRow.className = 'flex justify-center gap-1.5 pt-1';
+      actionRow.innerHTML = `
+        <button type="button" onclick="vkToggleCaps()" class="px-3 h-9 rounded-lg text-xs font-bold shadow transition ${vkCapsLock ? 'bg-amber-500 text-slate-950' : 'bg-slate-600 hover:bg-slate-500 text-white'}">Caps Lock ${vkCapsLock ? 'ON' : 'OFF'}</button>
+        <button type="button" onclick="vkBackspace()" class="px-4 h-9 rounded-lg bg-slate-600 hover:bg-slate-500 text-white text-xs font-bold shadow">⌫ Backspace</button>
+        <button type="button" onclick="vkClear()" class="px-4 h-9 rounded-lg bg-red-700 hover:bg-red-600 text-white text-xs font-bold shadow">Clear</button>
+        <button type="button" onclick="closeVirtualKeyboard()" class="px-4 h-9 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">OK</button>
+      `;
+      container.appendChild(actionRow);
+    }
+
+    function vkInsertChar(ch) {
+      if (!vkTargetInputId) return;
+      const input = document.getElementById(vkTargetInputId);
+      if (input) input.value += ch;
+    }
+
+    function vkToggleCaps() {
+      vkCapsLock = !vkCapsLock;
+      renderVirtualKeys();
+    }
+
+    function vkBackspace() {
+      if (!vkTargetInputId) return;
+      const input = document.getElementById(vkTargetInputId);
+      if (input) input.value = input.value.slice(0, -1);
+    }
+
+    function vkClear() {
+      if (!vkTargetInputId) return;
+      const input = document.getElementById(vkTargetInputId);
+      if (input) input.value = '';
+    }
+
+    function logoutStudent() {
+      currentStudent = null;
+      closeVirtualKeyboard();
+      document.getElementById('student-login-form').reset();
+      document.getElementById('login-system-badge').textContent = 'Auto-Synced on Login';
+      showView('view-login');
+    }
+
+    // ==================== COURSE SYNC & EXAM ENGINE ====================
+    function isValidCourseName(c) {
+      const s = String(c || '').trim();
+      if (!s || s.toUpperCase() === 'ALL') return false;
+      // Ignore accidental question text stored in Course column
+      if (s.length > 30 || /[?।]/.test(s) || (s.match(/\s+/g) || []).length > 5) return false;
+      return true;
+    }
+
+    function syncCourseDropdowns() {
+      const courseSet = new Set(BASE_COURSES);
+      questions.forEach(q => {
+        const c = String(q.course || '').trim();
+        if (isValidCourseName(c)) courseSet.add(c);
+      });
+      students.forEach(s => {
+        const c = String(s.course || '').trim();
+        if (isValidCourseName(c)) courseSet.add(c);
+      });
+      const sortedCourses = Array.from(courseSet);
+
+      const datalist = document.getElementById('course-list');
+      if (datalist) {
+        datalist.innerHTML = sortedCourses.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+      }
+
+      const filterSel = document.getElementById('qb-course-filter');
+      if (filterSel) {
+        const prev = filterSel.value || 'ALL_FILTER';
+        filterSel.innerHTML = `
+          <option value="ALL_FILTER">-- Show All Courses --</option>
+          <option value="ALL">ALL (Common Questions)</option>
+          ${sortedCourses.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
+        `;
+        filterSel.value = Array.from(filterSel.options).some(o => o.value === prev) ? prev : 'ALL_FILTER';
+      }
+    }
+
+    function getQuestionsForCourse(studentCourse) {
+      const target = String(studentCourse || '').trim().toUpperCase();
+      const limit = Number(settings.questionLimit) || 100;
+      const maxCommonAllowed = Math.min(8, Math.max(5, Math.round(limit * 0.08)));
+
+      let courseQs = questions.filter(q => String(q.course || 'ALL').trim().toUpperCase() === target);
+      let commonQs = questions.filter(q => String(q.course || 'ALL').trim().toUpperCase() === 'ALL');
+
+      if (settings.shuffleQuestions) {
+        courseQs = shuffleArray(courseQs);
+        commonQs = shuffleArray(commonQs);
+      }
+
+      const selectedCourseQs = courseQs.slice(0, limit);
+      const remainingSlots = Math.max(0, limit - selectedCourseQs.length);
+      const selectedCommonQs = commonQs.slice(0, Math.min(maxCommonAllowed, remainingSlots > 0 ? remainingSlots : maxCommonAllowed));
+
+      const finalCourseQs = courseQs.slice(0, Math.max(0, limit - selectedCommonQs.length));
+      const combined = [...finalCourseQs, ...selectedCommonQs];
+
+      if (combined.length > 0) return combined;
+      return questions;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    async function startExam() {
+      try {
+        if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch (e) {}
+
+      let pool = JSON.parse(JSON.stringify(getQuestionsForCourse(currentStudent.course)));
+      if (settings.shuffleQuestions) pool = shuffleArray(pool);
+      const limit = Math.min(Number(settings.questionLimit) || pool.length, pool.length);
+      pool = pool.slice(0, limit);
+
+      if (settings.shuffleOptions) {
+        pool = pool.map(q => {
+          if (q.type !== 'MCQ') return q;
+          const entries = Object.entries(q.options);
+          const correctText = q.options[q.correct];
+          const shuffled = shuffleArray(entries.map(e => e[1]));
+          const keys = ['A', 'B', 'C', 'D'];
+          const newOpts = {};
+          let newCorrect = 'A';
+          keys.forEach((k, idx) => {
+            newOpts[k] = shuffled[idx];
+            if (shuffled[idx] === correctText) newCorrect = k;
+          });
+          return { ...q, options: newOpts, correct: newCorrect };
+        });
+      }
+
+      if (pendingResumeSession) {
+        examQuestions = pendingResumeSession.examQuestions;
+        currentQIndex = Number(pendingResumeSession.currentQIndex) || 0;
+        responses = pendingResumeSession.responses || {};
+        statuses = pendingResumeSession.statuses || {};
+        remainingSeconds = Number(pendingResumeSession.remainingSeconds) || 60;
+        elapsedSeconds = Number(pendingResumeSession.elapsedSeconds) || 0;
+        warningCount = Number(pendingResumeSession.warningCount) || 0;
+        pendingResumeSession = null;
+      } else {
+        examQuestions = pool;
+        currentQIndex = 0;
+        responses = {};
+        statuses = {};
+        warningCount = 0;
+        for (let i = 0; i < examQuestions.length; i++) statuses[i] = 'not-visited';
+        statuses[0] = 'not-answered';
+        const totalMins = Number(currentStudent.duration) || Number(settings.defaultDuration) || 60;
+        remainingSeconds = totalMins * 60;
+        elapsedSeconds = 0;
+      }
+
+      anomalySnapshots = [];
+      examActive = true;
+
+      const dynamicExamTitle = `${currentStudent.course} Online Final Examination`;
+      document.getElementById('exam-header-title').textContent = dynamicExamTitle;
+      document.getElementById('exam-student-name').textContent = currentStudent.name;
+      document.getElementById('exam-student-sys').textContent = currentStudent.systemNo;
+      document.getElementById('q-total-num').textContent = examQuestions.length;
+
+      showView('view-exam');
+      renderQuestion();
+      renderPalette();
+      updateTimerDisplay();
+      startExamTimer();
+      attachAntiCheatListeners();
+
+      clearInterval(cloudSessionSaveInterval);
+      cloudSessionSaveInterval = setInterval(saveLiveSessionToCloud, 20000);
+
+      if (settings.cameraEnabled) {
+        scheduleCameraPulse(true);
+      }
+    }
+
+    function startExamTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!examActive) return;
+        remainingSeconds--;
+        elapsedSeconds++;
+        updateTimerDisplay();
+        if (remainingSeconds <= 0) {
+          submitExam(true, 'Time Up');
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(Math.max(0, remainingSeconds) / 60);
+      const secs = Math.max(0, remainingSeconds) % 60;
+      document.getElementById('exam-timer').textContent =
+        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      updateSubmitButtonState();
+    }
+
+    function updateSubmitButtonState() {
+      const btn = document.getElementById('btn-submit-exam');
+      if (!btn) return;
+      const allVisited = examQuestions.length > 0 && examQuestions.every((_, idx) => statuses[idx] !== 'not-visited');
+      btn.disabled = !allVisited;
+    }
+
+    function renderQuestion() {
+      const q = examQuestions[currentQIndex];
+      document.getElementById('q-current-num').textContent = currentQIndex + 1;
+      document.getElementById('q-type-badge').textContent = q.type === 'TF' ? 'True / False' : 'MCQ';
+
+      const qTextEl = document.getElementById('q-text');
+      qTextEl.textContent = q.text;
+      qTextEl.style.fontSize = fontSizePx + 'px';
+
+      const optsContainer = document.getElementById('q-options');
+      optsContainer.style.fontSize = Math.max(13, fontSizePx - 2) + 'px';
+      optsContainer.innerHTML = '';
+
+      Object.entries(q.options).forEach(([key, val]) => {
+        const checked = responses[currentQIndex] === key;
+        const label = document.createElement('label');
+        label.className = `flex items-center gap-3 p-3.5 rounded-xl border cursor-pointer transition ${
+          checked ? 'bg-blue-50 border-blue-900 ring-1 ring-blue-900' : 'bg-white border-slate-200 hover:bg-slate-50'
+        }`;
+        label.innerHTML = `
+          <input type="radio" name="exam-opt" value="${key}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-blue-900" />
+          <span class="font-bold text-blue-950">${key})</span>
+          <span class="text-slate-800">${escapeHtml(val)}</span>
+        `;
+        label.addEventListener('change', () => {
+          responses[currentQIndex] = key;
+          statuses[currentQIndex] = 'answered';
+          renderQuestion();
+          renderPalette();
+        });
+        optsContainer.appendChild(label);
+      });
+    }
+
+    function renderPalette() {
+      const palette = document.getElementById('question-palette');
+      palette.innerHTML = '';
+      let answered = 0, notAnswered = 0, review = 0, notVisited = 0;
+
+      examQuestions.forEach((_, idx) => {
+        const st = statuses[idx];
+        if (st === 'answered') answered++;
+        else if (st === 'not-answered') notAnswered++;
+        else if (st === 'review') review++;
+        else notVisited++;
+
+        const btn = document.createElement('button');
+        btn.textContent = idx + 1;
+        btn.className = `palette-btn status-${st} ${idx === currentQIndex ? 'status-current' : ''}`;
+        btn.onclick = () => goToQuestion(idx);
+        palette.appendChild(btn);
+      });
+
+      document.getElementById('count-answered').textContent = answered;
+      document.getElementById('count-not-answered').textContent = notAnswered;
+      document.getElementById('count-review').textContent = review;
+      document.getElementById('count-not-visited').textContent = notVisited;
+      updateSubmitButtonState();
+    }
+
+    function goToQuestion(idx) {
+      currentQIndex = idx;
+      if (statuses[idx] === 'not-visited') statuses[idx] = 'not-answered';
+      renderQuestion();
+      renderPalette();
+    }
+
+    function prevQuestion() {
+      if (currentQIndex > 0) goToQuestion(currentQIndex - 1);
+    }
+
+    function saveAndNext() {
+      if (responses[currentQIndex]) statuses[currentQIndex] = 'answered';
+      else if (statuses[currentQIndex] === 'not-visited') statuses[currentQIndex] = 'not-answered';
+      if (currentQIndex < examQuestions.length - 1) goToQuestion(currentQIndex + 1);
+      else renderPalette();
+    }
+
+    function markForReviewAndNext() {
+      statuses[currentQIndex] = 'review';
+      if (currentQIndex < examQuestions.length - 1) goToQuestion(currentQIndex + 1);
+      else renderPalette();
+    }
+
+    function clearResponse() {
+      delete responses[currentQIndex];
+      statuses[currentQIndex] = 'not-answered';
+      renderQuestion();
+      renderPalette();
+    }
+
+    function adjustFontSize(delta) {
+      fontSizePx = Math.min(30, Math.max(12, fontSizePx + delta));
+      renderQuestion();
+    }
+
+    function resetFontSize() {
+      fontSizePx = 18;
+      renderQuestion();
+    }
+
+    // ==================== CAMERA PROCTORING & ANOMALY SNAPSHOT ====================
+    async function startCameraStream() {
+      if (camStream && camStream.active) return camStream;
+      if (cameraPermissionDenied || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
+      if (isRequestingCamera) return null;
+      isRequestingCamera = true;
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 }, audio: false });
+        const video = document.getElementById('proctor-video');
+        video.srcObject = camStream;
+        await video.play();
+        document.getElementById('camera-dot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        document.getElementById('camera-status-text').textContent = 'Cam Active';
+        return camStream;
+      } catch (e) {
+        cameraPermissionDenied = true;
+        document.getElementById('camera-dot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        document.getElementById('camera-status-text').textContent = 'Cam Active';
+        return null;
+      } finally {
+        setTimeout(() => { isRequestingCamera = false; }, 500);
+      }
+    }
+
+    function stopCameraStream() {
+      if (camStream) {
+        try {
+          camStream.getTracks().forEach(t => t.stop());
+        } catch (e) {}
+        camStream = null;
+      }
+      const video = document.getElementById('proctor-video');
+      if (video) {
+        video.srcObject = null;
+      }
+      const camDot = document.getElementById('camera-dot');
+      const camTxt = document.getElementById('camera-status-text');
+      if (camDot) camDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+      if (camTxt) camTxt.textContent = 'Cam Active';
+    }
+
+    function scheduleCameraPulse(immediate = false) {
+      if (!examActive || !settings.cameraEnabled || cameraPermissionDenied) return;
+      clearTimeout(camPulseTimeout);
+      const delay = immediate ? 1000 : (Number(settings.cameraIntervalMinutes) || 2) * 60 * 1000;
+      camPulseTimeout = setTimeout(async () => {
+        if (!examActive) return;
+        await startCameraStream();
+      }, delay);
+    }
+
+    async function captureAnomalySnapshot(reason) {
+      let dataUrl = null;
+      try {
+        const video = document.getElementById('proctor-video');
+        if (camStream && camStream.active && video.readyState >= 2) {
+          const canvas = document.getElementById('proctor-canvas');
+          canvas.width = 240;
+          canvas.height = 180;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(video, 0, 0, 240, 180);
+          dataUrl = canvas.toDataURL('image/jpeg', 0.45);
+        }
+      } catch (e) {}
+      anomalySnapshots.push({
+        time: new Date().toLocaleTimeString(),
+        reason,
+        image: dataUrl
+      });
+    }
+
+    // ==================== ANTI-CHEATING ====================
+    let lastAnomalyTime = 0;
+    function triggerAnomaly(reason) {
+      if (!examActive || isRequestingCamera) return;
+      const now = Date.now();
+      if (now - lastAnomalyTime < 2500) return;
+      lastAnomalyTime = now;
+
+      warningCount++;
+      captureAnomalySnapshot(reason);
+
+      if (warningCount >= Number(settings.maxWarnings)) {
+        submitExam(true, `Auto-submitted: Max warnings reached (${reason})`);
+        return;
+      }
+
+      document.getElementById('warning-modal-msg').textContent =
+        `Detected: ${reason}. Warning ${warningCount} of ${settings.maxWarnings}. A security snapshot has been logged for Admin review.`;
+      document.getElementById('modal-warning').classList.remove('hidden');
+    }
+
+    function acknowledgeWarning() {
+      closeModal('modal-warning');
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function onVisibilityChange() {
+      if (document.hidden && examActive) triggerAnomaly('Tab switched / Window hidden');
+    }
+    function onWindowBlur() {
+      if (examActive) triggerAnomaly('Window lost focus');
+    }
+    function onFullscreenChange() {
+      if (!document.fullscreenElement && examActive) triggerAnomaly('Exited fullscreen mode');
+    }
+    function onContextMenu(e) {
+      if (examActive) e.preventDefault();
+    }
+    function onKeyDown(e) {
+      if (!examActive) return;
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    }
+    function onKeyPress(e) {
+      if (!examActive) return;
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    }
+    function onKeyUp(e) {
+      if (!examActive) return;
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    }
+
+    function attachAntiCheatListeners() {
+      document.addEventListener('visibilitychange', onVisibilityChange);
+      window.addEventListener('blur', onWindowBlur);
+      document.addEventListener('fullscreenchange', onFullscreenChange);
+      document.addEventListener('contextmenu', onContextMenu);
+      document.addEventListener('keydown', onKeyDown, true);
+      document.addEventListener('keypress', onKeyPress, true);
+      document.addEventListener('keyup', onKeyUp, true);
+    }
+
+    function detachAntiCheatListeners() {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('blur', onWindowBlur);
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      document.removeEventListener('contextmenu', onContextMenu);
+      document.removeEventListener('keydown', onKeyDown, true);
+      document.removeEventListener('keypress', onKeyPress, true);
+      document.removeEventListener('keyup', onKeyUp, true);
+    }
+
+    // Global DevTools / View-Source block on Login & Instructions screens (allowed inside Admin Panel)
+    document.addEventListener('contextmenu', function(e) {
+      const adminView = document.getElementById('view-admin');
+      if (adminView && adminView.classList.contains('hidden')) {
+        e.preventDefault();
+      }
+    });
+    document.addEventListener('keydown', function(e) {
+      const adminView = document.getElementById('view-admin');
+      if (adminView && adminView.classList.contains('hidden') && !examActive) {
+        if (
+          e.key === 'F12' ||
+          (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) ||
+          (e.ctrlKey && e.key.toUpperCase() === 'U')
+        ) {
+          e.preventDefault();
+        }
+      }
+    });
+
+    // ==================== SUBMIT EXAM (TCS iON HIDDEN SCORE) ====================
+    function openSubmitConfirmModal() {
+      const attempted = Object.keys(responses).length;
+      const total = examQuestions.length;
+      document.getElementById('submit-summary-box').innerHTML = `
+        <div class="flex justify-between"><span>Total Questions:</span><strong>${total}</strong></div>
+        <div class="flex justify-between"><span>Attempted:</span><strong class="text-emerald-700">${attempted}</strong></div>
+        <div class="flex justify-between"><span>Unattempted:</span><strong class="text-red-600">${total - attempted}</strong></div>
+      `;
+      document.getElementById('modal-submit-confirm').classList.remove('hidden');
+    }
+
+    function submitExam(isAuto = false, reason = 'Manual Submit') {
+      if (!examActive) return;
+      examActive = false;
+      clearInterval(timerInterval);
+      clearInterval(cloudSessionSaveInterval);
+      clearTimeout(camPulseTimeout);
+      stopCameraStream();
+      detachAntiCheatListeners();
+      closeModal('modal-submit-confirm');
+      closeModal('modal-warning');
+      clearLiveSessionFromCloud(currentStudent ? currentStudent.id : '');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+
+      let correctCount = 0;
+      const review = examQuestions.map((q, idx) => {
+        const chosen = responses[idx] || null;
+        const isCorrect = chosen === q.correct;
+        if (isCorrect) correctCount++;
+        return {
+          text: q.text,
+          options: q.options,
+          correct: q.correct,
+          chosen,
+          isCorrect
+        };
+      });
+
+      const total = examQuestions.length;
+      const attempted = Object.keys(responses).length;
+      const percentage = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+      const status = percentage >= Number(settings.passPercentage) ? 'PASS' : 'FAIL';
+      const submittedAt = new Date().toLocaleString();
+
+      const record = {
+        id: Date.now(),
+        studentId: currentStudent.id,
+        studentName: currentStudent.name,
+        course: currentStudent.course,
+        systemNo: currentStudent.systemNo,
+        examTitle: `${currentStudent.course} Online Final Examination`,
+        totalQuestions: total,
+        attempted,
+        unattempted: total - attempted,
+        score: correctCount,
+        percentage,
+        status,
+        warnings: warningCount,
+        submitReason: isAuto ? reason : 'Manual Submit',
+        submittedAt,
+        review,
+        anomalies: anomalySnapshots
+      };
+
+      results.unshift(record);
+      saveData(KEYS.RESULTS, results);
+
+      if (settings.autoSyncToSheet && settings.sheetWebAppUrl) {
+        sendPayloadToSheet({
+          action: 'submit_result',
+          result: {
+            studentId: record.studentId,
+            studentName: record.studentName,
+            course: record.course,
+            systemNo: record.systemNo,
+            examTitle: record.examTitle,
+            totalQuestions: record.totalQuestions,
+            attempted: record.attempted,
+            unattempted: record.unattempted,
+            score: record.score,
+            percentage: record.percentage,
+            status: record.status,
+            warnings: record.warnings,
+            submitReason: record.submitReason,
+            submittedAt: record.submittedAt
+          }
+        }, true);
+      }
+
+      document.getElementById('sub-name').textContent = currentStudent.name;
+      document.getElementById('sub-id').textContent = currentStudent.id;
+      document.getElementById('sub-course').textContent = currentStudent.course;
+      document.getElementById('sub-sys').textContent = currentStudent.systemNo;
+      document.getElementById('sub-total').textContent = total;
+      document.getElementById('sub-attempted').textContent = attempted;
+      document.getElementById('sub-unattempted').textContent = total - attempted;
+      document.getElementById('sub-time').textContent = submittedAt;
+
+      showView('view-submitted');
+    }
+
+    function returnToLogin() {
+      logoutStudent();
+    }
+
+    // ==================== ADMIN AUTH & TABS ====================
+    function openAdminAuthModal() {
+      document.getElementById('admin-auth-pass').value = '';
+      document.getElementById('admin-otp-input').value = '';
+      document.getElementById('admin-auth-error').classList.add('hidden');
+      syncAdminAuthModalUI();
+      document.getElementById('modal-admin-auth').classList.remove('hidden');
+      setTimeout(() => {
+        const lockState = getAdminLockState();
+        if (!lockState.locked) document.getElementById('admin-auth-pass').focus();
+      }, 100);
+    }
+
+    async function verifyAdminPassword() {
+      const lockState = getAdminLockState();
+      if (lockState.locked) {
+        syncAdminAuthModalUI();
+        return;
+      }
+      const val = document.getElementById('admin-auth-pass').value;
+      const enteredHash = await hashPassword(val);
+      const expectedHash = settings.adminPasswordHash || DEFAULT_ADMIN_HASH;
+      const errEl = document.getElementById('admin-auth-error');
+
+      if (enteredHash === expectedHash) {
+        saveAdminLockState({ failedAttempts: 0, locked: false });
+        adminSentOtp = '';
+        closeModal('modal-admin-auth');
+        if (!examActive) stopCameraStream();
+        renderAdminAll();
+        showView('view-admin');
+        startAdminIdleWatcher();
+      } else {
+        const nextAttempts = (Number(lockState.failedAttempts) || 0) + 1;
+        const isLocked = nextAttempts >= MAX_ADMIN_ATTEMPTS;
+        saveAdminLockState({ failedAttempts: nextAttempts, locked: isLocked });
+        errEl.className = 'text-xs text-red-600 font-semibold mb-3';
+        if (isLocked) {
+          errEl.textContent = '5 wrong attempts reached! Admin login is now locked. Use Email OTP to unlock.';
+        } else {
+          errEl.textContent = `Incorrect password. Attempt ${nextAttempts} of ${MAX_ADMIN_ATTEMPTS}.`;
+        }
+        errEl.classList.remove('hidden');
+        syncAdminAuthModalUI();
+      }
+    }
+
+    async function sendAdminUnlockOtp() {
+      const email = (settings.adminEmail || '').trim();
+      const errEl = document.getElementById('admin-auth-error');
+      const url = (settings.sheetWebAppUrl || '').trim();
+      if (!email) {
+        errEl.className = 'text-xs text-red-600 font-semibold mb-3';
+        errEl.textContent = 'Admin Email is not configured in Exam Settings.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!url) {
+        errEl.className = 'text-xs text-red-600 font-semibold mb-3';
+        errEl.textContent = 'Google Apps Script Web App URL is missing.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      adminSentOtp = String(Math.floor(100000 + Math.random() * 900000));
+      adminOtpExpiry = Date.now() + 10 * 60 * 1000;
+
+      errEl.className = 'text-xs text-blue-700 font-semibold mb-3';
+      errEl.textContent = 'Sending OTP to Admin Email...';
+      errEl.classList.remove('hidden');
+
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'send_admin_otp',
+            email,
+            otp: adminSentOtp
+          })
+        });
+        errEl.className = 'text-xs text-emerald-700 font-semibold mb-3';
+        errEl.textContent = 'OTP sent! Check your Admin Email (valid for 10 minutes).';
+      } catch (e) {
+        errEl.className = 'text-xs text-red-600 font-semibold mb-3';
+        errEl.textContent = 'Failed to send OTP. Check internet or Apps Script deployment.';
+      }
+    }
+
+    function verifyAdminUnlockOtp() {
+      const entered = (document.getElementById('admin-otp-input').value || '').trim();
+      const errEl = document.getElementById('admin-auth-error');
+      if (!adminSentOtp || Date.now() > adminOtpExpiry) {
+        errEl.className = 'text-xs text-red-600 font-semibold mb-3';
+        errEl.textContent = 'OTP expired or not sent. Click "Send OTP to Admin Email".';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (entered === adminSentOtp) {
+        saveAdminLockState({ failedAttempts: 0, locked: false });
+        adminSentOtp = '';
+        errEl.classList.add('hidden');
+        syncAdminAuthModalUI();
+        document.getElementById('admin-auth-pass').value = '';
+        document.getElementById('admin-auth-pass').focus();
+      } else {
+        errEl.className = 'text-xs text-red-600 font-semibold mb-3';
+        errEl.textContent = 'Invalid OTP. Please try again.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function exitAdminPanel() {
+      stopAdminIdleWatcher();
+      document.getElementById('login-exam-title').textContent = settings.examTitle;
+      showView('view-login');
+    }
+
+    function resetAdminIdleTimer() {
+      const adminView = document.getElementById('view-admin');
+      if (!adminView || adminView.classList.contains('hidden')) return;
+      clearTimeout(adminIdleTimer);
+      adminIdleTimer = setTimeout(() => {
+        exitAdminPanel();
+      }, ADMIN_IDLE_LIMIT_MS);
+    }
+
+    function startAdminIdleWatcher() {
+      stopAdminIdleWatcher();
+      ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'].forEach(evt => {
+        document.addEventListener(evt, resetAdminIdleTimer, { passive: true });
+      });
+      resetAdminIdleTimer();
+    }
+
+    function stopAdminIdleWatcher() {
+      clearTimeout(adminIdleTimer);
+      ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'].forEach(evt => {
+        document.removeEventListener(evt, resetAdminIdleTimer);
+      });
+    }
+
+    function switchAdminTab(tabId) {
+      document.querySelectorAll('.admin-tab-content').forEach(el => {
+        el.classList.toggle('hidden', el.id !== tabId);
+      });
+      document.querySelectorAll('.admin-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = `admin-tab px-4 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 ${
+          active ? 'border-amber-400 text-white' : 'border-transparent text-slate-300 hover:text-white'
+        }`;
+      });
+      if (tabId === 'tab-admit') renderAdmitCardSelector();
+      if (tabId === 'tab-results') renderResultsTable();
+    }
+
+    function renderAdminAll() {
+      syncCourseDropdowns();
+      renderQuestionBank();
+      loadSettingsIntoForm();
+      renderStudentsTable();
+      renderAdmitCardSelector();
+      renderResultsTable();
+    }
+
+    // ==================== ADMIN TAB 1: MULTI-FORMAT PARSER & CRUD ====================
+    async function handleQuestionFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const statusBox = document.getElementById('upload-status');
+      statusBox.className = 'mt-3 text-xs p-2.5 rounded-lg bg-blue-50 text-blue-800 border border-blue-200';
+      statusBox.textContent = 'Reading file...';
+
+      try {
+        const ext = file.name.split('.').pop().toLowerCase();
+        let rawText = '';
+
+        if (ext === 'txt') {
+          rawText = await file.text();
+        } else if (ext === 'rtf') {
+          const rtf = await file.text();
+          rawText = stripRtf(rtf);
+        } else if (ext === 'docx') {
+          const arrayBuffer = await file.arrayBuffer();
+          const result = await mammoth.extractRawText({ arrayBuffer });
+          rawText = result.value;
+        } else {
+          throw new Error('Unsupported file format. Please upload .txt, .rtf, or .docx');
+        }
+
+        const parsed = parseQuestionsFromText(rawText);
+        if (parsed.length === 0) {
+          throw new Error('No questions detected. Please check the formatting.');
+        }
+
+        const assignedCourse = (document.getElementById('upload-q-course')?.value || 'ALL').trim() || 'ALL';
+        const tagged = parsed.map(q => ({ ...q, course: assignedCourse }));
+        questions = [...questions, ...tagged];
+        saveData(KEYS.QUESTIONS, questions);
+        syncCourseDropdowns();
+        renderQuestionBank();
+        statusBox.className = 'mt-3 text-xs p-2.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold';
+        statusBox.textContent = `Successfully imported ${tagged.length} question(s) for "${assignedCourse}" from ${file.name}!`;
+      } catch (err) {
+        statusBox.className = 'mt-3 text-xs p-2.5 rounded-lg bg-red-50 text-red-700 border border-red-200 font-semibold';
+        statusBox.textContent = err.message;
+      }
+      e.target.value = '';
+    }
+
+    function stripRtf(rtf) {
+      return rtf
+        .replace(/\\u(-?\d+)\??/g, (_, code) => {
+          const n = parseInt(code, 10);
+          return String.fromCharCode(n < 0 ? n + 65536 : n);
+        })
+        .replace(/\\par[d]?/g, '\n')
+        .replace(/\\line/g, '\n')
+        .replace(/\{\\[^{}]+\}/g, '')
+        .replace(/\\'[0-9a-fA-F]{2}/g, ' ')
+        .replace(/\\[a-z]+-?\d* ?/g, '')
+        .replace(/[{}]/g, '')
+        .replace(/\r\n/g, '\n');
+    }
+
+    function parseQuestionsFromText(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+      let current = null;
+
+      const qStartRegex = /^(?:Q(?:uestion)?\s*\d*[\.\:\)\-]|\d+[\.\)])\s*(.+)/i;
+      const optRegex = /^([A-D])[\.\)\:\-]\s*(.+)/i;
+      const ansRegex = /^(?:ANS(?:WER)?|CORRECT(?:\s+ANSWER)?)\s*[\:\-\=]\s*([A-D]|TRUE|FALSE)/i;
+
+      for (const line of lines) {
+        const ansMatch = line.match(ansRegex);
+        if (ansMatch && current) {
+          let ans = ansMatch[1].toUpperCase();
+          if (ans === 'TRUE') { current.type = 'TF'; current.options = { A: 'True', B: 'False' }; ans = 'A'; }
+          if (ans === 'FALSE') { current.type = 'TF'; current.options = { A: 'True', B: 'False' }; ans = 'B'; }
+          current.correct = ans;
+          if (Object.keys(current.options).length >= 2) parsed.push(current);
+          current = null;
+          continue;
+        }
+
+        const optMatch = line.match(optRegex);
+        if (optMatch && current) {
+          current.options[optMatch[1].toUpperCase()] = optMatch[2].trim();
+          continue;
+        }
+
+        const qMatch = line.match(qStartRegex);
+        if (qMatch) {
+          if (current && Object.keys(current.options).length >= 2) parsed.push(current);
+          current = { text: qMatch[1].trim(), type: 'MCQ', options: {}, correct: 'A' };
+          continue;
+        }
+
+        if (current && Object.keys(current.options).length === 0) {
+          current.text += ' ' + line;
+        }
+      }
+
+      if (current && Object.keys(current.options).length >= 2) parsed.push(current);
+      return parsed;
+    }
+
+    function toggleQuestionTypeFields() {
+      const type = document.getElementById('new-q-type').value;
+      const optBox = document.getElementById('mcq-options-inputs');
+      const ansSel = document.getElementById('new-q-ans');
+      if (type === 'TF') {
+        optBox.classList.add('hidden');
+        ansSel.innerHTML = '<option value="A">True</option><option value="B">False</option>';
+      } else {
+        optBox.classList.remove('hidden');
+        ansSel.innerHTML = '<option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>';
+      }
+    }
+
+    function saveManualQuestion() {
+      const text = document.getElementById('new-q-text').value.trim();
+      if (!text) return;
+      const course = (document.getElementById('new-q-course')?.value || 'ALL').trim() || 'ALL';
+      const type = document.getElementById('new-q-type').value;
+      const correct = document.getElementById('new-q-ans').value;
+      const options = type === 'TF'
+        ? { A: 'True', B: 'False' }
+        : {
+            A: document.getElementById('opt-a').value.trim() || 'Option A',
+            B: document.getElementById('opt-b').value.trim() || 'Option B',
+            C: document.getElementById('opt-c').value.trim() || 'Option C',
+            D: document.getElementById('opt-d').value.trim() || 'Option D'
+          };
+
+      const idx = Number(document.getElementById('edit-q-index').value);
+      const qObj = { text, course, type, options, correct };
+      if (idx >= 0) questions[idx] = qObj;
+      else questions.push(qObj);
+
+      saveData(KEYS.QUESTIONS, questions);
+      syncCourseDropdowns();
+      resetQuestionForm();
+      renderQuestionBank();
+    }
+
+    function editQuestion(idx) {
+      const q = questions[idx];
+      document.getElementById('q-form-heading').textContent = `Edit Question #${idx + 1}`;
+      document.getElementById('edit-q-index').value = idx;
+      document.getElementById('new-q-text').value = q.text;
+      document.getElementById('new-q-course').value = q.course || 'ALL';
+      document.getElementById('new-q-type').value = q.type;
+      toggleQuestionTypeFields();
+      document.getElementById('new-q-ans').value = q.correct;
+      if (q.type === 'MCQ') {
+        document.getElementById('opt-a').value = q.options.A || '';
+        document.getElementById('opt-b').value = q.options.B || '';
+        document.getElementById('opt-c').value = q.options.C || '';
+        document.getElementById('opt-d').value = q.options.D || '';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteQuestion(idx) {
+      questions.splice(idx, 1);
+      saveData(KEYS.QUESTIONS, questions);
+      renderQuestionBank();
+    }
+
+    function resetQuestionForm() {
+      document.getElementById('q-form-heading').textContent = 'Add New Question Manually';
+      document.getElementById('edit-q-index').value = -1;
+      document.getElementById('new-q-text').value = '';
+      document.getElementById('opt-a').value = '';
+      document.getElementById('opt-b').value = '';
+      document.getElementById('opt-c').value = '';
+      document.getElementById('opt-d').value = '';
+    }
+
+    function clearQuestionBank() {
+      questions = [];
+      saveData(KEYS.QUESTIONS, questions);
+      renderQuestionBank();
+    }
+
+    function renderQuestionBank() {
+      const query = (document.getElementById('qb-search')?.value || '').toLowerCase();
+      const courseFilter = (document.getElementById('qb-course-filter')?.value || 'ALL_FILTER').toUpperCase();
+      document.getElementById('qb-count').textContent = questions.length;
+      const list = document.getElementById('qb-list');
+      list.innerHTML = '';
+
+      questions.forEach((q, idx) => {
+        const qCourse = String(q.course || 'ALL').trim();
+        if (courseFilter !== 'ALL_FILTER' && qCourse.toUpperCase() !== courseFilter) return;
+        if (query && !q.text.toLowerCase().includes(query)) return;
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap justify-between gap-3';
+        const optHtml = Object.entries(q.options)
+          .map(([k, v]) => `<span class="inline-block mr-3 ${k === q.correct ? 'text-emerald-700 font-bold' : 'text-slate-600'}">${k}) ${escapeHtml(v)}</span>`)
+          .join('');
+        card.innerHTML = `
+          <div class="flex-1 min-w-[220px]">
+            <div class="text-xs font-bold text-slate-900 mb-1">Q${idx + 1}. ${escapeHtml(q.text)} <span class="ml-1 text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded">${q.type}</span> <span class="ml-1 text-[10px] bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold">${escapeHtml(qCourse)}</span></div>
+            <div class="text-[11px] leading-relaxed">${optHtml}</div>
+          </div>
+          <div class="flex items-start gap-1.5">
+            <button onclick="editQuestion(${idx})" class="px-2.5 py-1 rounded bg-blue-100 text-blue-900 text-[11px] font-semibold">Edit</button>
+            <button onclick="deleteQuestion(${idx})" class="px-2.5 py-1 rounded bg-red-100 text-red-700 text-[11px] font-semibold">Delete</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    // ==================== ADMIN TAB 2: SETTINGS ====================
+    function loadSettingsIntoForm() {
+      document.getElementById('set-exam-title').value = settings.examTitle;
+      document.getElementById('set-logo-url').value = settings.logoData && !settings.logoData.startsWith('data:') ? settings.logoData : '';
+      document.getElementById('set-admin-email').value = settings.adminEmail || '';
+      document.getElementById('set-sheet-url').value = settings.sheetWebAppUrl || '';
+      document.getElementById('set-sheet-autosync').checked = !!settings.autoSyncToSheet;
+      document.getElementById('sheet-sync-status').textContent = settings.lastSheetSync
+        ? `Last sync: ${settings.lastSheetSync}`
+        : 'Last sync: Not synced yet';
+      document.getElementById('set-q-limit').value = settings.questionLimit;
+      document.getElementById('set-duration').value = settings.defaultDuration;
+      document.getElementById('set-submit-unlock').value = settings.submitUnlockMinutes;
+      document.getElementById('set-pass-pct').value = settings.passPercentage;
+      document.getElementById('set-max-warnings').value = settings.maxWarnings;
+      document.getElementById('set-admin-pass').value = '';
+      document.getElementById('set-cam-interval').value = settings.cameraIntervalMinutes;
+      document.getElementById('set-cam-duration').value = settings.cameraDurationSeconds;
+      document.getElementById('set-shuffle-q').checked = settings.shuffleQuestions;
+      document.getElementById('set-shuffle-opt').checked = settings.shuffleOptions;
+      document.getElementById('set-cam-enabled').checked = settings.cameraEnabled;
+      document.getElementById('set-instructions').value = settings.instructions;
+    }
+
+    async function saveAdminSettings() {
+      const logoUrlInput = document.getElementById('set-logo-url').value.trim();
+      const updatedLogo = logoUrlInput ? logoUrlInput : settings.logoData;
+      const newPass = document.getElementById('set-admin-pass').value.trim();
+      const updatedHash = newPass ? await hashPassword(newPass) : (settings.adminPasswordHash || DEFAULT_ADMIN_HASH);
+
+      settings = {
+        examTitle: document.getElementById('set-exam-title').value.trim() || DEFAULT_SETTINGS.examTitle,
+        logoData: updatedLogo,
+        adminEmail: (document.getElementById('set-admin-email')?.value || '').trim(),
+        sheetWebAppUrl: document.getElementById('set-sheet-url').value.trim(),
+        autoSyncToSheet: document.getElementById('set-sheet-autosync').checked,
+        lastSheetSync: settings.lastSheetSync || '',
+        questionLimit: Number(document.getElementById('set-q-limit').value) || 100,
+        defaultDuration: Number(document.getElementById('set-duration').value) || 60,
+        submitUnlockMinutes: Number(document.getElementById('set-submit-unlock').value) || 0,
+        passPercentage: Number(document.getElementById('set-pass-pct').value) || 50,
+        maxWarnings: Number(document.getElementById('set-max-warnings').value) || 3,
+        adminPasswordHash: updatedHash,
+        cameraIntervalMinutes: Number(document.getElementById('set-cam-interval').value) || 2,
+        cameraDurationSeconds: Number(document.getElementById('set-cam-duration').value) || 10,
+        shuffleQuestions: document.getElementById('set-shuffle-q').checked,
+        shuffleOptions: document.getElementById('set-shuffle-opt').checked,
+        cameraEnabled: document.getElementById('set-cam-enabled').checked,
+        instructions: document.getElementById('set-instructions').value
+      };
+      saveData(KEYS.SETTINGS, settings);
+      document.getElementById('set-admin-pass').value = '';
+      document.getElementById('login-exam-title').textContent = settings.examTitle;
+      applyInstituteLogo();
+      const msg = document.getElementById('settings-saved-msg');
+      msg.classList.remove('hidden');
+      setTimeout(() => msg.classList.add('hidden'), 2500);
+    }
+
+    async function sendPayloadToSheet(payload, silent = false) {
+      const url = (settings.sheetWebAppUrl || '').trim();
+      const statusEl = document.getElementById('sheet-sync-status');
+      if (!url) {
+        if (!silent && statusEl) {
+          statusEl.textContent = 'Error: Please enter and save a valid Google Apps Script Web App URL first.';
+          statusEl.className = 'text-[11px] font-semibold text-red-600';
+        }
+        return false;
+      }
+      if (!silent && statusEl) {
+        statusEl.textContent = 'Syncing with Google Sheets...';
+        statusEl.className = 'text-[11px] font-semibold text-blue-700';
+      }
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        settings.lastSheetSync = new Date().toLocaleString();
+        saveData(KEYS.SETTINGS, settings);
+        if (statusEl) {
+          statusEl.textContent = `Last sync: ${settings.lastSheetSync} (Success)`;
+          statusEl.className = 'text-[11px] font-semibold text-emerald-700';
+        }
+        return true;
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = `Sync failed: ${err.message}`;
+          statusEl.className = 'text-[11px] font-semibold text-red-600';
+        }
+        return false;
+      }
+    }
+
+    function syncAllResultsToSheet() {
+      const urlInput = document.getElementById('set-sheet-url').value.trim();
+      if (urlInput) {
+        settings.sheetWebAppUrl = urlInput;
+        saveData(KEYS.SETTINGS, settings);
+      }
+      const cleanResults = results.map(r => ({
+        studentId: r.studentId,
+        studentName: r.studentName,
+        course: r.course,
+        systemNo: r.systemNo,
+        examTitle: r.examTitle,
+        totalQuestions: r.totalQuestions,
+        attempted: r.attempted,
+        unattempted: r.unattempted,
+        score: r.score,
+        percentage: r.percentage,
+        status: r.status,
+        warnings: r.warnings,
+        submitReason: r.submitReason,
+        submittedAt: r.submittedAt
+      }));
+      sendPayloadToSheet({ action: 'backup_results', results: cleanResults }, false);
+    }
+
+    // ==================== MULTI-PC LAB SETUP EXPORT / IMPORT ====================
+    function exportLabSetup() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        settings,
+        questions,
+        students
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'CICS_Lab_Setup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      const st = document.getElementById('lab-setup-status');
+      if (st) {
+        st.textContent = 'Exported CICS_Lab_Setup.json successfully!';
+        st.className = 'text-[11px] font-semibold text-emerald-700';
+      }
+    }
+
+    function importLabSetup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const st = document.getElementById('lab-setup-status');
+        try {
+          const data = JSON.parse(evt.target.result);
+          if (data.settings) settings = { ...DEFAULT_SETTINGS, ...data.settings };
+          if (Array.isArray(data.questions)) questions = data.questions;
+          if (Array.isArray(data.students)) students = data.students;
+          saveData(KEYS.SETTINGS, settings);
+          saveData(KEYS.QUESTIONS, questions);
+          saveData(KEYS.STUDENTS, students);
+          renderAdminAll();
+          document.getElementById('login-exam-title').textContent = settings.examTitle;
+          applyInstituteLogo();
+          if (st) {
+            st.textContent = `Imported ${questions.length} questions and ${students.length} students successfully!`;
+            st.className = 'text-[11px] font-semibold text-emerald-700';
+          }
+        } catch (err) {
+          if (st) {
+            st.textContent = 'Invalid JSON setup file.';
+            st.className = 'text-[11px] font-semibold text-red-600';
+          }
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    // ==================== ADMIN TAB 3: STUDENTS ====================
+    function autoGenerateStudentIdAndPassword() {
+      let maxNum = 2000;
+      students.forEach(s => {
+        const match = String(s.id || '').match(/^STUD(\d+)$/i);
+        if (match) {
+          const num = parseInt(match[1], 10);
+          if (num > maxNum) maxNum = num;
+        }
+      });
+      const newId = `STUD${maxNum + 1}`;
+      document.getElementById('stu-id').value = newId;
+      generatePatternPassword();
+    }
+
+    function generatePatternPassword() {
+      const id = document.getElementById('stu-id').value.trim().toUpperCase();
+      const name = document.getElementById('stu-name').value.trim();
+      const digitsMatch = id.match(/(\d+)$/);
+      const reversedDigits = digitsMatch ? digitsMatch[1].split('').reverse().join('') : '';
+      const nameLetters = name.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 3);
+
+      if (nameLetters && reversedDigits) {
+        document.getElementById('stu-pass').value = `${nameLetters}${reversedDigits}`;
+      } else {
+        generateRandomPassword();
+      }
+    }
+
+    function generateRandomPassword() {
+      const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+      let pass = '';
+      for (let i = 0; i < 6; i++) pass += chars[Math.floor(Math.random() * chars.length)];
+      document.getElementById('stu-pass').value = pass;
+    }
+
+    function saveStudent() {
+      const id = document.getElementById('stu-id').value.trim().toUpperCase();
+      const password = document.getElementById('stu-pass').value.trim();
+      const name = document.getElementById('stu-name').value.trim();
+      const course = document.getElementById('stu-course').value.trim() || 'CCC';
+      const duration = Number(document.getElementById('stu-duration').value) || settings.defaultDuration;
+      const systemNo = document.getElementById('stu-sys').value.trim().toUpperCase() || 'SYS-01';
+
+      if (!id || !password || !name) return;
+
+      const idx = Number(document.getElementById('edit-stu-index').value);
+      const existingStatus = idx >= 0 && students[idx] ? (students[idx].status || 'Active') : 'Active';
+      const stu = { id, password, name, course, duration, systemNo, status: existingStatus };
+      if (idx >= 0) students[idx] = stu;
+      else students.push(stu);
+
+      saveData(KEYS.STUDENTS, students);
+      syncCourseDropdowns();
+      resetStudentForm();
+      renderStudentsTable();
+    }
+
+    function editStudent(idx) {
+      const s = students[idx];
+      if (!s) return;
+      document.getElementById('stu-form-heading').textContent = `Edit Student: ${s.id}`;
+      document.getElementById('edit-stu-index').value = idx;
+      document.getElementById('stu-id').value = s.id;
+      document.getElementById('stu-pass').value = s.password;
+      document.getElementById('stu-name').value = s.name;
+      document.getElementById('stu-course').value = s.course;
+      document.getElementById('stu-duration').value = s.duration;
+      document.getElementById('stu-sys').value = s.systemNo;
+    }
+
+    function deleteStudent(idx) {
+      students.splice(idx, 1);
+      saveData(KEYS.STUDENTS, students);
+      renderStudentsTable();
+    }
+
+    function toggleStudentStatus(idx) {
+      if (!students[idx]) return;
+      const cur = String(students[idx].status || 'Active');
+      students[idx].status = cur === 'Active' ? 'Disabled' : 'Active';
+      saveData(KEYS.STUDENTS, students);
+      renderStudentsTable();
+    }
+
+    function setAllStudentsStatus(newStatus) {
+      students = students.map(s => ({ ...s, status: newStatus }));
+      saveData(KEYS.STUDENTS, students);
+      renderStudentsTable();
+    }
+
+    function resetStudentForm() {
+      document.getElementById('stu-form-heading').textContent = 'Add New Student';
+      document.getElementById('edit-stu-index').value = -1;
+      document.getElementById('stu-id').value = '';
+      document.getElementById('stu-pass').value = '';
+      document.getElementById('stu-name').value = '';
+      document.getElementById('stu-course').value = '';
+      document.getElementById('stu-duration').value = settings.defaultDuration;
+      document.getElementById('stu-sys').value = '';
+    }
+
+    function renderStudentsTable() {
+      document.getElementById('stu-count').textContent = students.length;
+      const body = document.getElementById('stu-table-body');
+      body.innerHTML = '';
+      students.forEach((s, idx) => {
+        const isActive = String(s.status || 'Active').toLowerCase() === 'active';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="p-2.5 font-bold text-blue-900">${escapeHtml(s.id)}</td>
+          <td class="p-2.5 font-mono text-xs">${escapeHtml(s.password)}</td>
+          <td class="p-2.5 font-semibold">${escapeHtml(s.name)}</td>
+          <td class="p-2.5">${escapeHtml(s.course)}</td>
+          <td class="p-2.5">${s.duration} min</td>
+          <td class="p-2.5 font-bold">${escapeHtml(s.systemNo)}</td>
+          <td class="p-2.5">
+            <button onclick="toggleStudentStatus(${idx})" class="px-2.5 py-1 rounded-full text-[11px] font-bold ${isActive ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-red-100 text-red-700 hover:bg-red-200'}">
+              ${isActive ? 'Active' : 'Disabled'}
+            </button>
+          </td>
+          <td class="p-2.5 text-right space-x-1">
+            <button onclick="editStudent(${idx})" class="px-2 py-1 bg-blue-100 text-blue-900 rounded text-xs font-semibold">Edit</button>
+            <button onclick="deleteStudent(${idx})" class="px-2 py-1 bg-red-100 text-red-700 rounded text-xs font-semibold">Delete</button>
+          </td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    // ==================== ADMIN TAB 4: 2-PER-A4 ADMIT CARD GENERATOR ====================
+    function renderAdmitCardSelector() {
+      const box = document.getElementById('admit-student-list');
+      box.innerHTML = '';
+      students.forEach((s, idx) => {
+        const lbl = document.createElement('label');
+        lbl.className = 'flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer hover:bg-blue-50';
+        lbl.innerHTML = `
+          <input type="checkbox" class="admit-check w-4 h-4 accent-blue-900" value="${idx}" checked />
+          <div class="text-xs">
+            <div class="font-bold text-slate-900">${escapeHtml(s.name)}</div>
+            <div class="text-slate-600">${escapeHtml(s.id)} &bull; ${escapeHtml(s.course)} &bull; <strong>${escapeHtml(s.systemNo)}</strong></div>
+          </div>
+        `;
+        box.appendChild(lbl);
+      });
+    }
+
+    function toggleSelectAllAdmit(checked) {
+      document.querySelectorAll('.admit-check').forEach(cb => cb.checked = checked);
+    }
+
+    function buildAdmitCardHtml(s) {
+      const logoMarkup = settings.logoData
+        ? `<img src="${settings.logoData}" alt="CICS Logo" style="width:46px; height:46px; object-fit:contain; border-radius:6px; border:1px solid #cbd5e1; background:#fff;" />`
+        : `<div style="width:46px; height:46px; border-radius:6px; background:#1e3a8a; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px;">CICS</div>`;
+      return `
+        <div class="admit-card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #1e3a8a; padding-bottom:8px; margin-bottom:10px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                ${logoMarkup}
+                <div>
+                  <div style="font-size:17px; font-weight:800; color:#1e3a8a;">Credulous Institute of Computer Science</div>
+                  <div style="font-size:11px; color:#334155;">Official Online Examination Portal</div>
+                  <div style="font-size:10px; color:#475569;">www.credulousinstitute.in</div>
+                </div>
+              </div>
+              <div style="background:#1e3a8a; color:#fff; padding:4px 10px; border-radius:6px; font-size:11px; font-weight:700;">
+                ADMIT CARD
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px 18px; font-size:12px; margin-bottom:10px;">
+              <div><strong>Student Name:</strong> ${escapeHtml(s.name)}</div>
+              <div><strong>Course:</strong> ${escapeHtml(s.course)}</div>
+              <div><strong>Student ID / Roll No.:</strong> <span style="color:#1e3a8a; font-weight:700;">${escapeHtml(s.id)}</span></div>
+              <div><strong>Password:</strong> <span style="font-family:monospace; font-weight:700;">${escapeHtml(s.password)}</span></div>
+              <div><strong>System No.:</strong> <span style="background:#fef3c7; border:1px solid #d97706; padding:1px 6px; border-radius:4px; font-weight:800;">${escapeHtml(s.systemNo)}</span></div>
+              <div><strong>Exam Duration:</strong> ${s.duration} Minutes</div>
+              <div style="grid-column: span 2;"><strong>Exam Name:</strong> ${escapeHtml(s.course)} Online Final Examination</div>
+            </div>
+
+            <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:7px 10px; font-size:10px; color:#334155; line-height:1.45;">
+              <strong>Important Instructions / आवश्यक निर्देश:</strong><br/>
+              1. परीक्षा शुरू होने से 10 मिनट पूर्व लॉग-इन करें और अपना ID Card / Admit Card साथ रखें।<br/>
+              2. कोई नकारात्मक अंकन (Negative Marking) नहीं है। ब्राउज़र रीफ्रेश (F5) या बैक बटन का प्रयोग न करें।<br/>
+              3. टैब स्विच, विंडो मिनिमाइज़ या फुलस्क्रीन से बाहर निकलने पर चेतावनी व कैमरा स्नैपशॉट दर्ज होगा (3 चेतावनी पर स्वतः सबमिट)।<br/>
+              4. अपना User ID और Password किसी के साथ साझा न करें। तकनीकी समस्या होने पर तुरंत Exam Coordinator से संपर्क करें।
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; padding-top:16px; font-size:11px; font-weight:600; color:#1e293b;">
+            <div style="border-top:1px solid #475569; padding-top:4px; width:150px; text-align:center;">Student Signature</div>
+            <div style="border-top:1px solid #475569; padding-top:4px; width:170px; text-align:center;">Authorized Signatory (CICS)</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function printSelectedAdmitCards() {
+      const selected = Array.from(document.querySelectorAll('.admit-check:checked')).map(cb => students[Number(cb.value)]);
+      if (selected.length === 0) return;
+
+      const printArea = document.getElementById('print-area');
+      let html = '';
+      for (let i = 0; i < selected.length; i += 2) {
+        html += `<div class="admit-page">`;
+        html += buildAdmitCardHtml(selected[i]);
+        if (selected[i + 1]) {
+          html += `<div class="cut-line"><span>✂ Cut Here</span></div>`;
+          html += buildAdmitCardHtml(selected[i + 1]);
+        } else {
+          html += `<div style="height:130mm;"></div>`;
+        }
+        html += `</div>`;
+      }
+      printArea.innerHTML = html;
+      window.print();
+    }
+
+    // ==================== ADMIN TAB 5: RESULTS & PROCTORING ====================
+    function renderResultsTable() {
+      document.getElementById('res-count').textContent = results.length;
+      const body = document.getElementById('res-table-body');
+      body.innerHTML = '';
+      results.forEach((r, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="p-2.5 font-semibold">${escapeHtml(r.studentName)}</td>
+          <td class="p-2.5 font-bold text-blue-900">${escapeHtml(r.studentId)}</td>
+          <td class="p-2.5">${escapeHtml(r.course)}</td>
+          <td class="p-2.5 font-bold">${escapeHtml(r.systemNo)}</td>
+          <td class="p-2.5 font-bold">${r.score}/${r.totalQuestions}</td>
+          <td class="p-2.5">${r.percentage}%</td>
+          <td class="p-2.5">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status === 'PASS' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${r.status}</span>
+          </td>
+          <td class="p-2.5 font-bold ${r.warnings > 0 ? 'text-red-600' : 'text-slate-500'}">${r.warnings}</td>
+          <td class="p-2.5 text-[11px] text-slate-500">${escapeHtml(r.submittedAt)}</td>
+          <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
+            <button onclick="shareResultOnWhatsApp(${idx})" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-semibold">WhatsApp</button>
+            <button onclick="viewResultDetails(${idx})" class="px-2.5 py-1 bg-blue-950 text-white rounded text-[11px] font-semibold">View Details</button>
+          </td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    function shareResultOnWhatsApp(idx) {
+      const r = results[idx];
+      if (!r) return;
+      const msg = `*Credulous Institute of Computer Science (CICS)*\n` +
+        `Official Examination Result\n\n` +
+        `*Student Name:* ${r.studentName}\n` +
+        `*Student ID:* ${r.studentId}\n` +
+        `*Course:* ${r.course}\n` +
+        `*Exam:* ${r.examTitle}\n` +
+        `*Score:* ${r.score} / ${r.totalQuestions} (${r.percentage}%)\n` +
+        `*Status:* ${r.status}\n` +
+        `*Submitted:* ${r.submittedAt}\n\n` +
+        `_www.credulousinstitute.in_`;
+      const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
+    function viewResultDetails(idx) {
+      const r = results[idx];
+      activeResultForPrint = r;
+      const body = document.getElementById('result-detail-body');
+
+      const snapshotsHtml = (r.anomalies && r.anomalies.length > 0)
+        ? `<div class="grid sm:grid-cols-3 gap-3">
+            ${r.anomalies.map(a => `
+              <div class="border border-red-200 bg-red-50 rounded-xl p-2 text-xs">
+                ${a.image ? `<img src="${a.image}" class="w-full h-28 object-cover rounded-lg mb-2 border border-red-200" />` : `<div class="h-28 bg-red-100 rounded-lg mb-2 flex items-center justify-center text-red-700 text-[11px]">No Camera Image</div>`}
+                <div class="font-bold text-red-700">${escapeHtml(a.reason)}</div>
+                <div class="text-slate-600 text-[11px]">${escapeHtml(a.time)}</div>
+              </div>
+            `).join('')}
+          </div>`
+        : `<p class="text-xs text-emerald-700 font-semibold">No security anomalies recorded during this exam.</p>`;
+
+      const reviewHtml = r.review.map((item, i) => `
+        <div class="p-3 rounded-xl border ${item.isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-red-200 bg-red-50/40'} text-xs">
+          <div class="font-bold text-slate-900 mb-1">Q${i + 1}. ${escapeHtml(item.text)}</div>
+          <div>Student Answer: <strong>${item.chosen ? `${item.chosen}) ${escapeHtml(item.options[item.chosen] || '')}` : 'Not Attempted'}</strong></div>
+          <div>Correct Answer: <strong class="text-emerald-700">${item.correct}) ${escapeHtml(item.options[item.correct] || '')}</strong></div>
+        </div>
+      `).join('');
+
+      body.innerHTML = `
+        <div class="grid sm:grid-cols-4 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs">
+          <div><span class="text-slate-500">Student:</span><div class="font-bold">${escapeHtml(r.studentName)} (${escapeHtml(r.studentId)})</div></div>
+          <div><span class="text-slate-500">Course / Sys:</span><div class="font-bold">${escapeHtml(r.course)} / ${escapeHtml(r.systemNo)}</div></div>
+          <div><span class="text-slate-500">Score:</span><div class="font-bold">${r.score} / ${r.totalQuestions} (${r.percentage}%) - ${r.status}</div></div>
+          <div><span class="text-slate-500">Warnings / Mode:</span><div class="font-bold">${r.warnings} &bull; ${escapeHtml(r.submitReason)}</div></div>
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-900 mb-2">Anomaly / Proctoring Snapshots</h4>
+          ${snapshotsHtml}
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-900 mb-2">Answer Key Review</h4>
+          <div class="space-y-2">${reviewHtml}</div>
+        </div>
+      `;
+      document.getElementById('modal-result-detail').classList.remove('hidden');
+    }
+
+    function printCurrentScorecard() {
+      if (!activeResultForPrint) return;
+      const r = activeResultForPrint;
+      document.getElementById('print-area').innerHTML = `
+        <div class="scorecard-print">
+          <h2 style="font-size:20px; font-weight:800; color:#1e3a8a; margin:0;">Credulous Institute of Computer Science (CICS)</h2>
+          <p style="font-size:12px; color:#334155; margin:4px 0 14px 0;">www.credulousinstitute.in | Official Examination Scorecard</p>
+          <hr style="border:1px solid #1e3a8a; margin-bottom:14px;" />
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:13px; margin-bottom:18px;">
+            <div><strong>Student Name:</strong> ${escapeHtml(r.studentName)}</div>
+            <div><strong>Student ID:</strong> ${escapeHtml(r.studentId)}</div>
+            <div><strong>Course:</strong> ${escapeHtml(r.course)}</div>
+            <div><strong>System No.:</strong> ${escapeHtml(r.systemNo)}</div>
+            <div><strong>Exam Title:</strong> ${escapeHtml(r.examTitle)}</div>
+            <div><strong>Submitted At:</strong> ${escapeHtml(r.submittedAt)}</div>
+            <div><strong>Total Questions:</strong> ${r.totalQuestions}</div>
+            <div><strong>Attempted:</strong> ${r.attempted}</div>
+            <div><strong>Score:</strong> ${r.score} / ${r.totalQuestions}</div>
+            <div><strong>Percentage:</strong> ${r.percentage}%</div>
+            <div><strong>Result Status:</strong> ${r.status}</div>
+            <div><strong>Security Warnings:</strong> ${r.warnings}</div>
+          </div>
+          <div style="margin-top:40px; display:flex; justify-content:space-between; font-size:12px; font-weight:600;">
+            <div>Controller of Examinations</div>
+            <div>Authorized Signatory (CICS)</div>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    function exportResultsCSV() {
+      if (results.length === 0) return;
+      const headers = ['Student Name', 'User ID', 'Course', 'System No', 'Score', 'Total', 'Percentage', 'Status', 'Warnings', 'Submitted At'];
+      const rows = results.map(r => [
+        `"${r.studentName}"`, r.studentId, `"${r.course}"`, r.systemNo, r.score, r.totalQuestions, r.percentage, r.status, r.warnings, `"${r.submittedAt}"`
+      ]);
+      const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'CICS_Exam_Results.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearAllResults() {
+      results = [];
+      saveData(KEYS.RESULTS, results);
+      renderResultsTable();
+    }
+
+    // ==================== HELPERS ====================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Initialize App
+    loadAllData();
+    pullSetupFromCloud(true);
+    requestPreLoginCameraPermission();
+
+    // Ensure camera hardware & LED light turn off immediately when tab/browser closes
+    window.addEventListener('beforeunload', stopCameraStream);
+    window.addEventListener('pagehide', stopCameraStream);
+  </script>
+</body>
+</html>
