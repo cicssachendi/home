@@ -1331,6 +1331,19 @@
           students = data.students;
           saveData(KEYS.STUDENTS, students);
         }
+        if (Array.isArray(data.results)) {
+          const localMap = new Map(
+            results.map(r => [`${String(r.studentId).toUpperCase()}|${String(r.submittedAt)}`, r])
+          );
+          results = data.results.map((cr, i) => {
+            const key = `${String(cr.studentId).toUpperCase()}|${String(cr.submittedAt)}`;
+            const existing = localMap.get(key);
+            return existing
+              ? { ...cr, id: existing.id, review: existing.review || [], anomalies: existing.anomalies || [] }
+              : { ...cr, id: Date.now() + i, review: [], anomalies: [] };
+          });
+          saveData(KEYS.RESULTS, results);
+        }
 
         document.getElementById('login-exam-title').textContent = settings.examTitle;
         applyInstituteLogo();
@@ -1341,7 +1354,7 @@
         }
         setLoginCloudBadge('ok', `Cloud Synced (${questions.length} Qs)`);
         if (!silent && statusEl) {
-          statusEl.textContent = `Pulled from Cloud: ${questions.length} Qs, ${students.length} Students (${new Date().toLocaleTimeString()})`;
+          statusEl.textContent = `Pulled from Cloud: ${questions.length} Qs, ${students.length} Students, ${results.length} Results (${new Date().toLocaleTimeString()})`;
           statusEl.className = 'text-[11px] font-semibold text-emerald-700';
         }
         return true;
