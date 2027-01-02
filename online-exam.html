@@ -2166,13 +2166,15 @@
       document.getElementById('count-review').textContent = review;
       document.getElementById('count-not-visited').textContent = notVisited;
 
-      // Update Live Progress Bar
-      const totalQ = examQuestions.length;
-      const pct = totalQ > 0 ? Math.round((answered / totalQ) * 100) : 0;
-      const progText = document.getElementById('exam-progress-text');
-      const progBar = document.getElementById('exam-progress-bar');
-      if (progText) progText.textContent = `${answered} / ${totalQ} (${pct}%)`;
-      if (progBar) progBar.style.width = `${pct}%`;
+      
+      // Update Live Progress Bar (count all questions with a saved response, even if Marked for Review)
+		const totalQ = examQuestions.length;
+		const answeredCount = Object.keys(responses).length;
+		const pct = totalQ > 0 ? Math.round((answeredCount / totalQ) * 100) : 0;
+		const progText = document.getElementById('exam-progress-text');
+		const progBar = document.getElementById('exam-progress-bar');
+		if (progText) progText.textContent = `${answeredCount} / ${totalQ} (${pct}%)`;
+		if (progBar) progBar.style.width = `${pct}%`;
 
       updateSubmitButtonState();
     }
